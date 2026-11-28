@@ -139,5 +139,5 @@
   <text x="344" y="590" font-family="Geist Mono" font-size="10.5" letter-spacing="1.6" fill="#5A6B80">NORMALIZED EVENTS</text>
   <text x="494" y="590" font-family="Geist Mono" font-size="15" font-weight="700" fill="#D9B45C">0</text>
   <text x="512" y="590" font-family="Geist Mono" font-size="10.5" letter-spacing="1.6" fill="#5A6B80">DEPENDENCIES</text>
-  <text x="1232" y="590" font-family="Geist Mono" font-size="10.5" letter-spacing="1.4" text-anchor="end" fill="#5A6B80">PYTHON 3.9–3.13 · STDLIB ONLY · PYPI: agentseam</text>
+  <text x="1232" y="590" font-family="Geist Mono" font-size="10.5" letter-spacing="1.4" text-anchor="end" fill="#5A6B80">PYTHON 3.10–3.13 · STDLIB ONLY · PYPI: agentseam</text>
 </svg>

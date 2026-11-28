@@ -7,7 +7,7 @@ header carries the command that produced it.
 
 | Lockfile | Used by | Resolved for |
 |---|---|---|
-| `dev.txt` | `ci.yml` test, `release.yml` build | universal — Python 3.9-3.13, Linux/macOS/Windows |
+| `dev.txt` | `ci.yml` test, `release.yml` build | universal — Python 3.10-3.13, Linux/macOS/Windows |
 | `lint.txt` | `ci.yml` lint | Python 3.11 |
 | `assets.txt` | `ci.yml` brand-assets | Python 3.12 |
 | `build.txt` | `release.yml` build | Python 3.11 |
@@ -21,7 +21,7 @@ workflow. Re-resolve after editing an `.in`, or to refresh a pin dependabot
 has not:
 
 ```
-uv pip compile --universal --generate-hashes --python-version 3.9 -o dev.txt dev.in
+uv pip compile --universal --generate-hashes --python-version 3.10 -o dev.txt dev.in
 ```
 
 Substitute the header's own command for the other five.

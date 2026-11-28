@@ -126,7 +126,7 @@ def render(results, *, agent, event, driver):
     print("agent: %s   event: %s   driver: %s\n" % (agent, event, driver))
     print("%-10s %-20s %-14s %-14s %s" % ("trial", "field", "measured", "asserted", "status"))
     disagreements = 0
-    for r, d in zip(results, diff_against_matrix(results)):
+    for r, d in zip(results, diff_against_matrix(results), strict=True):
         disagreements += d["status"] == "DISAGREES"
         print(
             "%-10s %-20s %-14s %-14s %s" % (r["trial"], d["field"], str(d["measured"]), str(d["asserted"]), d["status"])

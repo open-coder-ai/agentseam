@@ -144,8 +144,8 @@ jobs:
         # and a release must never be cut having been tested on Linux alone -- so a
         # v* tag always runs the full matrix without anyone having to remember.
         os: [ubuntu-latest]
-        # 3.9 is the floor the package claims; 3.13 surfaces deprecations early.
-        python-version: ["3.9", "3.11", "3.13"]
+        # 3.10 is the floor the package claims; 3.13 surfaces deprecations early.
+        python-version: ["3.10", "3.11", "3.13"]
         include: >-
           ${{ fromJSON(
             (startsWith(github.ref, 'refs/tags/v') || inputs.full_matrix)
