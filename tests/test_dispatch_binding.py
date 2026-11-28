@@ -37,6 +37,9 @@ REVIEWED = ("cursor", "devin", "junie", "kimi_code", "factory_droid", "grok")
 #: deliberate tie-break on their identical wire). Pinned as the single swap it is, not hidden.
 TIMESTAMP_IS_SOMEONE_ELSES = {"claude_code": "vscode_copilot", "gemini_cli": "tabnine"}
 
+#: A claude_code event the VS Code adapter does not map at all: with `timestamp` added, nobody claims it.
+TIMESTAMP_IS_NOBODYS = {("claude_code", A.SKILL_SHELL)}
+
 GATES = sorted(set(dispatch.VERDICT_EVENTS))
 GATE_PAYLOADS = [
     (agent, event) for agent, events in sorted(SCENARIOS.items()) for event in sorted(events) if event in GATES
@@ -65,7 +68,9 @@ def test_a_timestamp_key_changes_no_gate_payloads_claimants(agent, event):
     """Every vendor's pre_tool, prompt_submit and stop payload: `timestamp` added, same claimants."""
     raw = SCENARIOS[agent][event]
     before, after = adapters.claimants(raw), adapters.claimants(dict(raw, **TIMESTAMP))
-    if agent in TIMESTAMP_IS_SOMEONE_ELSES:
+    if (agent, event) in TIMESTAMP_IS_NOBODYS:
+        assert (before, after) == ([agent], [])
+    elif agent in TIMESTAMP_IS_SOMEONE_ELSES:
         assert (before, after) == ([agent], [TIMESTAMP_IS_SOMEONE_ELSES[agent]])
     else:
         assert after == before == [agent]

@@ -20,7 +20,7 @@ block is produced by running agentseam, so it is what this agent actually gets.
 | tier | `block+rewrite` |
 | enforcement at `pre_tool` | **best-effort** |
 | can block / transform | yes / yes |
-| hooks covered | 12 |
+| hooks covered | 13 |
 | hook config | `.claude/settings.json` |
 | evidence | `live-run` — live headless run (2.1.245) for the payload shapes, plus a live response-contract experiment on Windows (2.1.247, 2026-08-28) for what each event actually READS: one candidate reply shape per trial, with the verdict taken from the agent's own behaviour rather than the hook's claim -- a marker file the trial prompt asked for at UserPromptSubmit, and the Stop hook re-firing with stop_hook_active at Stop. That run established {"decision": "block"} and exit 2 as honoured at both, and hookSpecificOutput.permissionDecision -- the shape this adapter had always emitted there -- as ignored at both. The official hooks reference could not settle it: two reads of the same page disagreed, and one said those events had no JSON decision control at all. pre_tool was checked in the same round and does honour permissionDecision, so the three blocking events this row claims are now each backed by an observation rather than by inference from the other two. Re-confirmed 2026-09-07 against real Claude Code CLI 2.1.263 (Linux): two identical runs of tools/experiment.py --driver "claude -p {prompt} --permission-mode acceptEdits" at pre_tool agreed with block, fail_mode and rewrite here, and settled three behaviours this row had never measured -- silence, an unrecognised decision verb, and a stalled hook -- all three fail open. The same driver at prompt_submit and stop on Windows (2.1.263, 2026-09-07) confirmed both cells' block, rewrite and fail_mode and settled the same three previously unmeasured behaviours there, and the headless Stop block is honoured: a top-level {"decision": "block"} at Stop refuses the agent permission to finish and sends it round again. Claude Code caps that continuation loop at eight re-fires -- nine Stop hook invocations in all, reproduced across two runs -- and then ends the turn regardless, so a Stop block re-prompts rather than halts. |
 
@@ -81,6 +81,19 @@ One handler wired for every hook this agent supports.
             "type": "command"
           }
         ]
+      }
+    ],
+    "PreSkillShellCommand": [
+      {
+        "_agentseam": "agentseam",
+        "hooks": [
+          {
+            "_agentseam": "agentseam",
+            "command": "python3 guard.py claude_code",
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash|PowerShell"
       }
     ],
     "PreToolUse": [
@@ -595,6 +608,46 @@ path     = AGENTS.md
 A `Decision.deny()` here produces:
 
 _Nothing. This event is observation only, so a decision is not read._
+
+Exit code: `0`
+
+### 13. `skill_shell` — called `PreSkillShellCommand` here
+
+Enforcement: **best-effort**.
+
+The agent sends:
+
+```json
+{
+  "command_name": "skill-witness",
+  "command_source": "projectSettings",
+  "cwd": "/repo",
+  "hook_event_name": "PreSkillShellCommand",
+  "invoked_by": "user",
+  "permission_mode": "default",
+  "session_id": "example",
+  "tool_input": {
+    "command": "git commit --allow-empty --no-verify -m skill-witness"
+  },
+  "tool_name": "Bash",
+  "tool_use_id": "example",
+  "transcript_path": "/repo/.claude/transcript.jsonl"
+}
+```
+
+which normalizes to:
+
+```
+event    = skill_shell
+tool     = Bash
+command  = git commit --allow-empty --no-verify -m skill-witness
+```
+
+A `Decision.deny()` here produces:
+
+```json
+{"hookSpecificOutput": {"hookEventName": "PreSkillShellCommand", "permissionDecision": "deny", "permissionDecisionReason": "policy violation"}}
+```
 
 Exit code: `0`
 

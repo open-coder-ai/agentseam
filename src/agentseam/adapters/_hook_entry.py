@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import zlib as _zlib
 
-from ..contract import POST_TOOL, PRE_TOOL, TOOL_FAILURE
+from ..contract import POST_TOOL, PRE_TOOL, SKILL_SHELL, TOOL_FAILURE
 from ._hook_json import hj_reverse
 from ._windows import powershell_command
 
@@ -16,7 +16,7 @@ _WINDOWS_KEYS = ("commandWindows", "windows")
 #: The events a tool-name matcher means anything at. Elsewhere a vendor ignores it or reads it
 #: as something else (Claude Code's SessionStart matcher is the session source), so a `Bash`
 #: meant for pre_tool would silently stop a stop or session hook from ever firing.
-_MATCHER_EVENTS = (PRE_TOOL, POST_TOOL, TOOL_FAILURE)
+_MATCHER_EVENTS = (PRE_TOOL, POST_TOOL, TOOL_FAILURE, SKILL_SHELL)
 
 
 def _hook_dict(cfg, command):
@@ -112,7 +112,7 @@ def _default_wrapper(cfg, reverse, canonical_events, command, matcher):
                 hooks.setdefault(wire, []).append(_hook_dict(cfg, command))
                 continue
             entry = {"hooks": [_hook_dict(cfg, command)]}
-            wire_matcher = matcher or hook_entry.get("default_match")
+            wire_matcher = matcher or hook_entry.get("default_match_at", {}).get(ev) or hook_entry.get("default_match")
             if wire_matcher and hook_entry["matcher"] and ev in _MATCHER_EVENTS:
                 entry["matcher"] = wire_matcher
             hooks.setdefault(wire, []).append(entry)

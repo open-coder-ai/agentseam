@@ -298,6 +298,49 @@
         "transcript_path": "/repo/.claude/transcript.jsonl"
       }
     },
+    "skill_shell": {
+      "outcomes": {
+        "allow": {
+          "exit": 0,
+          "stdout": ""
+        },
+        "ask": {
+          "exit": 0,
+          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreSkillShellCommand\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"confirm (confirmation requested; this event cannot prompt, so it blocks)\"}}"
+        },
+        "deny": {
+          "exit": 0,
+          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreSkillShellCommand\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"policy\"}}"
+        },
+        "rewrite": {
+          "exit": 0,
+          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreSkillShellCommand\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"redacted (confirmation requested; this event cannot prompt, so it blocks)\"}}"
+        },
+        "rewrite-without-input": {
+          "exit": 0,
+          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreSkillShellCommand\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"needs change (confirmation requested; this event cannot prompt, so it blocks)\"}}"
+        },
+        "vouch": {
+          "exit": 0,
+          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreSkillShellCommand\", \"permissionDecision\": \"allow\", \"permissionDecisionReason\": \"trusted\"}}"
+        }
+      },
+      "payload": {
+        "command_name": "skill-witness",
+        "command_source": "projectSettings",
+        "cwd": "/repo",
+        "hook_event_name": "PreSkillShellCommand",
+        "invoked_by": "user",
+        "permission_mode": "default",
+        "session_id": "example",
+        "tool_input": {
+          "command": "git commit --allow-empty --no-verify -m skill-witness"
+        },
+        "tool_name": "Bash",
+        "tool_use_id": "example",
+        "transcript_path": "/repo/.claude/transcript.jsonl"
+      }
+    },
     "stop": {
       "outcomes": {
         "allow": {
@@ -458,6 +501,7 @@
       "prompt_submit",
       "session_end",
       "session_start",
+      "skill_shell",
       "stop",
       "subagent_start",
       "subagent_stop",
@@ -513,6 +557,17 @@
                 "type": "command"
               }
             ]
+          }
+        ],
+        "PreSkillShellCommand": [
+          {
+            "hooks": [
+              {
+                "command": "python3 guard.py",
+                "type": "command"
+              }
+            ],
+            "matcher": "Bash|PowerShell"
           }
         ],
         "PreToolUse": [
@@ -640,6 +695,17 @@
                   "type": "command"
                 }
               ]
+            }
+          ],
+          "PreSkillShellCommand": [
+            {
+              "hooks": [
+                {
+                  "command": "python3 guard.py",
+                  "type": "command"
+                }
+              ],
+              "matcher": "Bash"
             }
           ],
           "PreToolUse": [

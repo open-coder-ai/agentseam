@@ -93,7 +93,7 @@ Adapters are data (`src/agentseam/data/vendors/<agent>.json`, validated against 
 small family module when a vendor speaks a new dialect. The matrix is data too, and
 `matrix.enforcement_level(agent, event)` is the authority for every grade below.
 
-*324 cells (27 agents by 12 events), from `matrix.enforcement_level()` run at `a100491`: 203 none, 74 detect, 45 best-effort, 2 enforceable, 0 enforced.*
+*351 cells (27 agents by 13 events), from `matrix.enforcement_level()` run at `a100491`: 229 none, 74 detect, 46 best-effort, 2 enforceable, 0 enforced.*
 
 | Level | Meaning | Agents at `pre_tool` today |
 |---|---|---|
@@ -286,7 +286,7 @@ code review, your SAST suite or a penetration test; it refuses known classes whi
 
 ## Guardrails, not guarantees
 
-Tiers: `commit` is a git hook or CI gate that exits non-zero. `in-agent` is the agent's pre-tool hook: best-effort, and it fails open. `advisory` is rule text the agent reads. No agent reaches `enforced` today: 0 of 324 matrix cells are graded enforced. OWASP mappings are partial: 10 of 10 Agentic risks have a policy, 7 have a slice refused at commit, none is fully covered. The engine is frozen at the commit above. Chock does not stop every attack: it closes common, known entry points before they ship.
+Tiers: `commit` is a git hook or CI gate that exits non-zero. `in-agent` is the agent's pre-tool hook: best-effort, and it fails open. `advisory` is rule text the agent reads. No agent reaches `enforced` today: 0 of 351 matrix cells are graded enforced. OWASP mappings are partial: 10 of 10 Agentic risks have a policy, 7 have a slice refused at commit, none is fully covered. The engine is frozen at the commit above. Chock does not stop every attack: it closes common, known entry points before they ship.
 
 ## FAQ for people and agents
 

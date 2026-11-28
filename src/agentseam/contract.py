@@ -17,6 +17,7 @@ SUBAGENT_START = "subagent_start"
 SUBAGENT_STOP = "subagent_stop"
 INSTRUCTIONS_LOADED = "instructions_loaded"
 FILE_CHANGED = "file_changed"
+SKILL_SHELL = "skill_shell"
 
 UNKNOWN = "unknown"
 
@@ -33,6 +34,7 @@ EVENTS = (
     SUBAGENT_STOP,
     INSTRUCTIONS_LOADED,
     FILE_CHANGED,
+    SKILL_SHELL,
 )
 
 

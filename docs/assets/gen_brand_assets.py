@@ -112,6 +112,7 @@ EVENTS = [
     "instructions_loaded",
     "file_changed",
     "pre_compact",
+    "skill_shell",
     "stop",
 ]
 assert sorted(EVENTS) == sorted(agentseam.EVENTS), "EVENTS drifted from agentseam.EVENTS"

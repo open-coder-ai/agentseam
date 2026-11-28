@@ -4,6 +4,29 @@ All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **A canonical `skill_shell` event, mapped to Claude Code's `PreSkillShellCommand`.** Claude Code 2.1.332 runs the
+  shell command a skill injects (`` !`cmd` `` or a ```` ```! ```` block) when the skill loads, and `PreToolUse` does
+  not fire for it; an owner witness on 2.1.332 saw `git commit --no-verify` run that way past a `PreToolUse` guard.
+  `skill_shell` is its own event because a canonical event maps to one wire event, so `install(agent, ["pre_tool"])`
+  never wires `PreSkillShellCommand`. For `claude_code`:
+  - `parse` reads `tool_name`, `tool_input.command` and `tool_use_id`; `command_name`, `command_source` and
+    `invoked_by` stay on `event.raw`.
+  - The reply is the `pre_tool` dialect (`hookSpecificOutput.permissionDecision`). Claude Code blocks an `ask`, a
+    `defer` and an `updatedInput` the same way as a `deny`, so an escalate or a transform is sent as a deny that
+    carries the reason.
+  - `install(..., ["skill_shell"])` writes the entry with the matcher `Bash|PowerShell`, the two tools that run an
+    injected command; a `matcher=` you pass still wins. Vendor entries gain `hook_entry.default_match_at`.
+  - The matrix cell reads `block`, `fail_mode: open`, `since: 2.1.332`, on `vendor-docs` evidence plus the witness
+    above. No refusal at this event has been witnessed, so it grades `best-effort` and nothing claims `enforced`.
+    The payload the tests use is built from the documented fields, not captured from a run.
+  - A `skill_shell` payload that no adapter claims is refused where a host would read silence as a verdict, like
+    `pre_tool`, `prompt_submit` and `stop`.
+  - The matrix is now 13 events by 27 agents: 351 cells, 229 `none`, 74 `detect`, 46 `best-effort`, 2 `enforceable`,
+    0 `enforced`. No other vendor changes.
+
 ## [0.4.1] - 2026-11-02
 
 ### Fixed

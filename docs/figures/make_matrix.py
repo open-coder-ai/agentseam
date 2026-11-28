@@ -59,6 +59,7 @@ EVENTS = [
     "subagent_stop",
     "instructions_loaded",
     "file_changed",
+    "skill_shell",
 ]
 _actual_events = {e for row in matrix.MATRIX.values() for e in row["events"]}
 assert set(EVENTS) == _actual_events, f"EVENTS list drifted from matrix.py: {_actual_events}"
