@@ -15,7 +15,7 @@ Open-source guardrails for AI coding agents: rules the agent reads, checks that 
 agentseam is a stdlib-only Python library and CLI that turns every coding agent's own hook system into one normalized event and one `Decision`, and records, per agent and per lifecycle event, what that agent can really do with it. Write a guard once and `agentseam install` wires it into the agent's own config. When an agent cannot enforce something, agentseam says so instead of installing a hook that silently does nothing. Free and open source (Apache-2.0).
 
 ```bash
-pip install agentseam   # Python 3.9+, no dependencies; see Quick start below
+pip install agentseam   # Python 3.10+, no dependencies; see Quick start below
 ```
 
 ## Application security for the code your agents write
@@ -57,7 +57,7 @@ chock is on PyPI, but the release there (0.15.2, 30 Sep 2026) is older than the 
 pip install "chock @ git+https://github.com/open-coder-ai/chock@992711af4cf8d4fd9c4c861f10ef6e53374d75d7"
 ```
 
-agentseam itself is `pip install agentseam` (Python 3.9 or newer, no dependencies); the Quick start below runs end to end.
+agentseam itself is `pip install agentseam` (Python 3.10 or newer, no dependencies); the Quick start below runs end to end.
 
 ### Two ways to adopt it
 

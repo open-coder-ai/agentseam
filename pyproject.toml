@@ -10,7 +10,7 @@ name = "agentseam"
 version = "0.5.0"
 description = "The primitives layer for every coding agent — one handler API over per-agent hooks, instruction files, plugin packaging, and config."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 # PEP 639 SPDX expression; needs setuptools >= 77 (pinned in build-system above).
 # The `{ text = ... }` table form this replaces is deprecated and emits the legacy
 # `License:` field; the expression emits `License-Expression`, which is what a tool
@@ -27,9 +27,8 @@ classifiers = [
   "Intended Audience :: Developers",
   # No License classifier: PyPI rejects one alongside a PEP 639 expression.
   "Operating System :: OS Independent",
-  # requires-python is >=3.9; CI exercises the ends and the middle (3.9, 3.11, 3.13).
+  # requires-python is >=3.10; CI exercises the ends and the middle (3.10, 3.11, 3.13).
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
@@ -70,7 +69,7 @@ pythonpath = ["src", "tests"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py39"
+target-version = "py310"
 extend-exclude = ["*.md"]
 # Bundle templates are valid Python as-is (__TOKEN__ placeholders are identifiers), so
 # they are linted as Python rather than shipped as unreadable string literals.

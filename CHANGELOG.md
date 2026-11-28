@@ -6,6 +6,10 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Removed
+- **Python 3.9 support.** The floor is now 3.10 (`requires-python = ">=3.10"`). CI could no longer install 3.9 (the
+  runner image has none), so the claimed floor was untested.
+
 ## [0.5.0] - 2026-11-28
 
 ### Added
