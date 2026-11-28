@@ -6,6 +6,8 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-28
+
 ### Added
 - **A canonical `skill_shell` event, mapped to Claude Code's `PreSkillShellCommand`.** Claude Code 2.1.332 runs the
   shell command a skill injects (`` !`cmd` `` or a ```` ```! ```` block) when the skill loads, and `PreToolUse` does
