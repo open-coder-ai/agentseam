@@ -180,6 +180,7 @@
       "prompt_submit": "claude_code",
       "session_end": "claude_code",
       "session_start": "claude_code",
+      "skill_shell": "claude_code",
       "stop": "claude_code",
       "subagent_start": "claude_code",
       "subagent_stop": "claude_code",

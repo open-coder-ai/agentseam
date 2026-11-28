@@ -282,6 +282,11 @@
           "minLength": 1,
           "description": "flat_list and hooks_map: the matcher written at a tool event when the caller passes none (mistral_vibe documents match as required for pre_tool and post_tool; antigravity documents \"*\" as matching all tools and shows a matcher on every tool-event group)."
         },
+        "default_match_at": {
+          "type": "object",
+          "description": "hooks_map only: canonical event -> the matcher written there when the caller passes none, ahead of `default_match` (claude_code's skill_shell, whose matcher names the two shell tools that run a skill's injected command).",
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
         "flat_events": {
           "$ref": "#/$defs/stringList",
           "description": "hooks_map only: wire events whose handlers sit directly in the event's list, with no {matcher, hooks} group around them (antigravity's matcher-ignored events, Stop among them)."
@@ -337,7 +342,7 @@
       "enum": [
         "session_start", "session_end", "prompt_submit", "pre_tool", "post_tool",
         "tool_failure", "pre_compact", "stop", "subagent_start", "subagent_stop",
-        "instructions_loaded", "file_changed", "unknown"
+        "instructions_loaded", "file_changed", "skill_shell", "unknown"
       ]
     },
     "stringList": {"type": "array", "items": {"type": "string", "minLength": 1}},

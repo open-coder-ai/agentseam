@@ -51,6 +51,7 @@
     "PostToolUse": "post_tool",
     "PostToolUseFailure": "tool_failure",
     "PreCompact": "pre_compact",
+    "PreSkillShellCommand": "skill_shell",
     "PreToolUse": "pre_tool",
     "SessionEnd": "session_end",
     "SessionStart": "session_start",
@@ -151,6 +152,9 @@
     ]
   },
   "hook_entry": {
+    "default_match_at": {
+      "skill_shell": "Bash|PowerShell"
+    },
     "matcher": true,
     "watch_list_events": [
       "file_changed"
@@ -182,6 +186,7 @@
   },
   "verdicts": {
     "answer_events": [
+      "PreSkillShellCommand",
       "PreToolUse",
       "Stop",
       "UserPromptSubmit"
@@ -198,6 +203,11 @@
     },
     "echo": "reverse_map",
     "gates": {
+      "PreSkillShellCommand": {
+        "grammar": "G2",
+        "honours_escalate": false,
+        "honours_transform": false
+      },
       "PreToolUse": {
         "grammar": "G2",
         "honours_escalate": true,

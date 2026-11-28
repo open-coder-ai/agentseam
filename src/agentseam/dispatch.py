@@ -11,7 +11,7 @@ import traceback
 
 from . import adapters
 from .allow_semantics import VOUCH_SPEAKS, WARN_SPEAKS
-from .contract import PRE_TOOL, PROMPT_SUBMIT, STOP, TRANSFORM, UNKNOWN, VOUCH, WARN, Decision
+from .contract import PRE_TOOL, PROMPT_SUBMIT, SKILL_SHELL, STOP, TRANSFORM, UNKNOWN, VOUCH, WARN, Decision
 from .matrix import capability
 
 
@@ -34,7 +34,7 @@ AGENT_ENV = "AGENTSEAM_AGENT"
 
 #: Events where a host reads the hook's silence as a verdict. A payload nobody (or more than one
 #: adapter) claims cannot be answered in dialect, so here it is refused rather than passed.
-VERDICT_EVENTS = (PRE_TOOL, PROMPT_SUBMIT, STOP)
+VERDICT_EVENTS = (PRE_TOOL, PROMPT_SUBMIT, SKILL_SHELL, STOP)
 
 UNRECOGNIZED = "unrecognized payload"
 #: Evidence keys on that refusal: who claimed the payload, and the one line `run()` reports.

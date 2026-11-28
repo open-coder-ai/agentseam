@@ -13,7 +13,7 @@ is the same failed test command. What differs between the pages is only the vend
 from __future__ import annotations
 
 from own_event_key_payloads import cline, goose, mistral_vibe, openhands
-from payload_story import FAILING, FAILURE, MEMORY_FILE, PROMPT, SECRET
+from payload_story import FAILING, FAILURE, MEMORY_FILE, PROMPT, SECRET, SKILL_COMMAND
 
 from agentseam.contract import (
     FILE_CHANGED,
@@ -24,6 +24,7 @@ from agentseam.contract import (
     PROMPT_SUBMIT,
     SESSION_END,
     SESSION_START,
+    SKILL_SHELL,
     STOP,
     SUBAGENT_START,
     SUBAGENT_STOP,
@@ -94,6 +95,11 @@ def _claude_shaped(agent, event, vendor_event, base, camel=False):
     elif event == INSTRUCTIONS_LOADED:
         raw["file_path"] = "CLAUDE.md"
         raw["content"] = "Prefer pnpm. Tests live beside source."
+    elif event == SKILL_SHELL:
+        # Docs-shaped, not live-captured: built from the field table in code.claude.com/docs/en/hooks,
+        # PreSkillShellCommand input (read 2026-11-28). No run of this event has been recorded yet.
+        raw.update(tool_name="Bash", tool_input={"command": SKILL_COMMAND}, tool_use_id="example")
+        raw.update(command_name="skill-witness", command_source="projectSettings", invoked_by="user")
     elif event == FILE_CHANGED:
         raw["file_path"] = MEMORY_FILE
         if agent == "cursor":

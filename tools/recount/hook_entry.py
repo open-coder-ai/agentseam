@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from agentseam import adapters
+
 from .gates import _load_fixture
 
 _EXTRA = {
@@ -11,7 +13,10 @@ _EXTRA = {
     # FileChanged's matcher is the watch list itself: "each segment is registered as a literal
     # filename", and "Claude Code starts the watcher only when something names a file to watch"
     # (code.claude.com/docs/en/hooks, FileChanged, read 2026-10-13).
-    "claude_code": {"watch_list_events": ["file_changed"]},
+    #
+    # PreSkillShellCommand's matcher is the tool name, and the docs pair it with `Bash|PowerShell` "to cover
+    # both tools that run injected commands" (code.claude.com/docs/en/hooks, PreSkillShellCommand, read 2026-11-28).
+    "claude_code": {"watch_list_events": ["file_changed"], "default_match_at": {"skill_shell": "Bash|PowerShell"}},
     # PermissionDenied fires "when the permission system denies a tool call" and parses as
     # tool_failure, so it is wired beside PostToolUseFailure (docs.x.ai/build/features/hooks, read
     # 2026-10-13). StopFailure ("ends with an API error") is an API failure, not the turn end a
@@ -63,7 +68,10 @@ def _classify(agent, no_matcher, with_matcher):
     if wrapper == "hooks_map" and not all(grouped.values()):
         # antigravity: matcher-ignored events list their handlers bare, with no {matcher, hooks} group
         out["flat_events"] = sorted(wire for wire, has_group in grouped.items() if not has_group)
-    defaults = {entries[0]["matcher"] for entries in table.values() if "matcher" in entries[0]}
+    per_event = {adapters.get(agent).REVERSE_EVENT_MAP[ev] for ev in _EXTRA.get(agent, {}).get("default_match_at", {})}
+    defaults = {
+        entries[0]["matcher"] for wire, entries in table.items() if "matcher" in entries[0] and wire not in per_event
+    }
     if wrapper == "hooks_map" and defaults:
         # the matcher hook_config() writes when the caller passes none
         (out["default_match"],) = defaults
