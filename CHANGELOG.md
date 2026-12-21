@@ -6,6 +6,31 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **`agentseam doctor --no-fail-on-stale`.** Stale rows are still printed but no longer set the exit code. The default
+  is unchanged: `doctor` exits 1 for a row older than 90 days.
+
+### Changed
+- **The staleness watcher keeps one tracking issue per agent**, titled `evidence: <agent> — re-witness wanted`, and
+  updates it in place (older versioned titles are adopted). It reports evidence older than 90 days as well as drift. It
+  closes the issue once every measured row is current or, for an agent with no release feed, within 90 days; an
+  unreachable feed closes nothing. The instructions work from a clone: `agentseam probe run` for the gate events, the
+  capture kit for the rest.
+- **Claude Code is re-witnessed at 2.1.354** (Linux, 2026-12-21). All 24 gate trials match 2.1.275, and twelve events
+  were seen to fire. The nine outside the gates are now `live-run-partial`, because only payload recognition was
+  checked there. No block, rewrite or fail-mode claim changed.
+
+### Fixed
+- **The probe's `timeout` trial now reaches a timeout on Claude Code.** It sets a 5 s timeout on the hook entry. The
+  default at `PreToolUse` and `Stop` is 600 s, longer than the trial's 90 s sleep, so earlier readings there repeated
+  `silence`. The reference agent now uses the documented 600 s and 30 s defaults and honours a per-hook `timeout`.
+- **Evidence age no longer fails CI on unrelated pull requests.** The CI smoke step runs
+  `doctor --no-fail-on-stale`.
+- **The stale-issue workflow can reset its saved state** (`actions: write`), and it now exempts issues labelled
+  `evidence`, `evidence wanted` or `help wanted`.
+- **The staleness watcher no longer understates a gap when a row's events share one version.** It read the row's
+  `verified` record instead, so `codex_cli` showed 0.169.0 while its per-event evidence was 0.150.1.
+
 ### Removed
 - **Python 3.9 support.** The floor is now 3.10 (`requires-python = ">=3.10"`). CI could no longer install 3.9 (the
   runner image has none), so the claimed floor was untested.

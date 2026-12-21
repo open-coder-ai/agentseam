@@ -170,7 +170,9 @@ jobs:
           agentseam --version
           agentseam agents
           agentseam matrix | head -3
-          agentseam doctor --repo .
+          # Evidence age is reported, not a failure: it turns with the calendar, not with
+          # this change. A crash in doctor still fails the step.
+          agentseam doctor --repo . --no-fail-on-stale
 
   # Windows is billed at 2x, so the full matrix stays tag-only. A pull request still runs
   # the three test files whose defects were Windows-only (paths, line endings, shell
