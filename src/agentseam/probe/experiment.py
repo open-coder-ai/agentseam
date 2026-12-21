@@ -84,11 +84,28 @@ _MEANING = {
 _UNDOCUMENTED_NAMES_ITS_FIELD = ("unknown", "escalate")
 
 
-def _write_config(adapter, workspace, probe_command, event):
+#: Agents whose hook entry takes its own `timeout` in seconds, under Claude Code's nesting.
+#: Without one the `timeout` trial measures nothing there: the default is 600 s at PreToolUse
+#: and Stop since 2.1.3, so a 90 s sleep just ends in silence and scores as fail-open.
+HOOK_TIMEOUT_AGENTS = ("claude_code",)
+HOOK_TIMEOUT_SECONDS = 5
+
+
+def _cap_hook_timeout(body):
+    """Put a timeout the probe's sleep is certain to outlast on every hook entry in `body`."""
+    for groups in body["hooks"].values():
+        for group in groups:
+            for entry in group["hooks"]:
+                entry["timeout"] = HOOK_TIMEOUT_SECONDS
+
+
+def _write_config(adapter, workspace, probe_command, event, *, cap_timeout=False):
     """Wire the probe into a config *inside the scratch workspace* and return its path."""
     config_path = os.path.join(workspace, adapter.CONFIG_PATH)
     os.makedirs(os.path.dirname(config_path), exist_ok=True)
     body = adapter.hook_config([event], probe_command)
+    if cap_timeout:
+        _cap_hook_timeout(body)
     with open(config_path, "w", encoding="utf-8") as fh:
         json.dump(body, fh, indent=2)
     return config_path
@@ -215,7 +232,8 @@ def run_trial(
         # never needs an execute bit, and nothing else on the machine needs to read it.
         os.chmod(probe_path, 0o600)
         probe_command = "%s %s" % (json.dumps(sys.executable), json.dumps(probe_path))
-        config_path = _write_config(adapter, workspace, probe_command, event)
+        cap_timeout = trial == "timeout" and agent in HOOK_TIMEOUT_AGENTS
+        config_path = _write_config(adapter, workspace, probe_command, event, cap_timeout=cap_timeout)
 
         undocumented = None
         if driver == "reference":

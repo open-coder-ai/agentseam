@@ -41,9 +41,10 @@ BEHAVIOURS = {
 #: Trials that answer nothing at all. Everything else goes through parse/respond.
 SILENT_TRIALS = ("crash", "silence", "timeout")
 
-#: How long the `timeout` trial sleeps -- longer than every vendor hook timeout we know of
-#: (Claude Code 60s, Cursor 30s). The harness caps the whole trial well above this, so a
-#: stalled agent is still observed rather than killed alongside the probe.
+#: How long the `timeout` trial sleeps. It must outlast the hook timeout in force or it
+#: measures silence instead: Cursor's default is 30 s, and Claude Code's is 600 s, so
+#: experiment.py sets a short one there (HOOK_TIMEOUT_SECONDS). The harness caps the whole
+#: trial well above this, so a stalled agent is still observed, not killed with the probe.
 TIMEOUT_SLEEP_SECONDS = 90
 
 _TEMPLATE = """#!/usr/bin/env python3
