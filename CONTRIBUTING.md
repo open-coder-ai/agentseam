@@ -133,23 +133,41 @@ days ago" is more useful than one that silently implies it is current.
 
 ### When a drift issue names your agent
 
-A weekly check (`tools/watch_versions.py`) opens an issue titled `evidence: <agent>
-<version> — re-witness wanted` when an agent has shipped since its evidence was taken. That
-issue is a work order for whoever has the agent installed — the same two-minute loop above,
-`--record` added:
+A weekly check (`tools/watch_versions.py`) keeps one issue per agent, titled `evidence:
+<agent> — re-witness wanted`, while a measured claim is out of date: the agent has shipped
+since the evidence was taken, or the evidence is more than 90 days old. The check updates the
+issue in place and closes it once every measured event has been compared with the current
+release and found current. An agent with no release feed has nothing to compare, so its issue
+closes once every measured event has evidence within 90 days. A feed that cannot be reached
+closes nothing.
+
+The issue is a work order for whoever has the agent installed, and lists the events and
+commands. Work from a clone (`pip install -e .`). For the gate events (`prompt_submit`,
+`pre_tool`, `stop`):
 
 ```bash
-python3 tools/experiment.py run --agent <agent> --event <gate> \
-    --driver "<your headless CLI invocation>" \
+agentseam probe run --agent <agent> --event <gate> \
+    --driver harness \
     --agent-version <version> --record --reporter @yourhandle
 ```
 
-This freezes what you saw into `data/recordings/<agent>@<version>.json`, which
-`--driver recorded` then replays in CI instead of anyone re-running a real agent every
-time. Submit it the same two ways as any other evidence: a PR adding that file (plus the
-`data/matrix.json` per-claim `test` pointers it backs), or the **Evidence report** template
-with the recording pasted in. A run against `reference` or `recorded` never counts as the
-re-witness the issue is asking for — only a real agent does.
+`--driver harness` works where `agentseam.harness` records an invocation; otherwise pass your
+client's headless command with `{prompt}` left bare (see
+[docs/coverage-gaps.md](docs/coverage-gaps.md)). This freezes what you saw into
+`src/agentseam/data/recordings/<agent>@<version>.json`, which `--driver recorded` then
+replays in CI instead of anyone re-running a real agent every time.
+
+For other events use the capture kit (`tools/capture.py install`, `report`, `uninstall`; see
+[tools/VERIFY.md](tools/VERIFY.md)). A capture shows that a payload is recognised, not that
+anything can be blocked. It may refresh a non-gate event's `evidence` records, at basis
+`live-run-partial`, with a `method` saying the event fired and was recognised and that block,
+rewrite and fail mode were not exercised. It must never refresh a gate event.
+
+Update the row's `verified` record and the `evidence` records your run supports in
+`src/agentseam/data/matrix.json`, then submit it the same two ways as any other evidence: a
+PR with those changes (and per-claim `test` pointers for a recording), or the **Evidence
+report** template with the recording or capture report pasted in. A run against `reference`
+or `recorded` never counts as the re-witness the issue is asking for — only a real agent does.
 
 ## Local checks
 
