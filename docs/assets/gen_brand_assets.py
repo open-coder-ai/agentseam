@@ -202,12 +202,12 @@ def build_card():
         f'<line x1="48" y1="560" x2="1232" y2="560" stroke="{LINE}" stroke-width="1"/>',
         text(48, 590, 15, ACCENT, str(N_MATRIX), weight=700),
         text(72, 590, 11.5, QUIET, "AGENTS IN MATRIX", tracking=1.6),
-        text(212, 590, 15, ACCENT, str(len(ADAPTERS)), weight=700),
-        text(236, 590, 11.5, QUIET, "ADAPTED", tracking=1.6),
-        text(320, 590, 15, ACCENT, str(len(EVENTS)), weight=700),
-        text(344, 590, 11.5, QUIET, "NORMALIZED EVENTS", tracking=1.6),
-        text(494, 590, 15, ACCENT, "0", weight=700),
-        text(512, 590, 11.5, QUIET, "DEPENDENCIES", tracking=1.6),
+        text(232, 590, 15, ACCENT, str(len(ADAPTERS)), weight=700),
+        text(256, 590, 11.5, QUIET, "ADAPTED", tracking=1.6),
+        text(340, 590, 15, ACCENT, str(len(EVENTS)), weight=700),
+        text(364, 590, 11.5, QUIET, "NORMALIZED EVENTS", tracking=1.6),
+        text(534, 590, 15, ACCENT, "0", weight=700),
+        text(552, 590, 11.5, QUIET, "DEPENDENCIES", tracking=1.6),
         text(1232, 590, 11.5, QUIET, f"{python_range()} · STDLIB ONLY · PYPI: agentseam", tracking=1.4, anchor="end"),
     ]
     return (

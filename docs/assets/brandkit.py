@@ -147,7 +147,7 @@ def column(x, y, w, h, groups):
         )
         cy += 21
         #: One long list tightens its rows to stay inside the panel.
-        pitch = min(26, (y + h - 16 - cy) / max(len(rows) - 1, 1)) if len(groups) == 1 else 26
+        pitch = min(26, (y + h - 16 - cy) / max(len(rows) - 1, 1)) if len(groups) == 1 else 24
         for i, row in enumerate(rows):
             parts.append(f'<circle cx="{x + pad + 3}" cy="{cy - 4}" r="1.7" fill="{QUIET}"/>')
             parts.append(text(x + pad + 13, cy, 12.5, WHITE if i == 0 else SOFT, row))
