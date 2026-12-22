@@ -25,8 +25,8 @@
   <text x="72" y="150" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="26" font-weight="700" fill="#FFDF99" text-anchor="start">THE PRIMITIVES LAYER</text>
   <text x="72" y="250" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="88" font-weight="700" fill="#FFFFFF" text-anchor="start">agentseam</text>
   <text x="74" y="312" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#D0DCF2" text-anchor="start">one handler API over every coding agent's hooks — graded, not assumed</text>
-  <rect x="74" y="372" width="36" height="36" rx="3" fill="#929292"/>
-  <text x="92" y="398" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="22" font-weight="700" fill="#0B1220" text-anchor="middle">–</text>
+  <rect x="74" y="372" width="36" height="36" rx="3" fill="#3A3F4A"/>
+  <text x="92" y="398" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="22" font-weight="700" fill="#B3C0DA" text-anchor="middle">–</text>
   <text x="126" y="402" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="34" font-weight="600" fill="#FFFFFF" text-anchor="start">0 of 351 capability-matrix cells graded enforced</text>
   <text x="74" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#B3C0DA" text-anchor="start">27 agents × 13 events, verified from src/agentseam/matrix.py — not one cell claims more than its evidence.</text>
 </svg>

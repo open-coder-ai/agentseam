@@ -167,7 +167,7 @@ def render(t, name, grades, counts):
             grade = grades[(agent, event)]
             fill = fill_for(t, grade)
             svg += p.box(x + p.GAP / 2, y + p.GAP / 2, CELL_W - p.GAP, CELL_H - p.GAP, fill, rx=2)
-            glyph_colour = t["surface"]
+            glyph_colour = t["surface"] if grade != GRADE_NONE else t["secondary"]
             svg += p.text(
                 x + CELL_W / 2,
                 y + CELL_H / 2 + 3.5,

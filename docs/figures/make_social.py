@@ -53,7 +53,7 @@ def build():
     # Drawn in NEUTRAL, the same colour absence takes in the matrix figure itself, so a
     # reader who has seen that figure recognizes the tie rather than reading a new colour.
     svg += p.box(74, 372, 36, 36, t["neutral"], rx=3)
-    svg += p.text(74 + 18, 372 + 26, "–", t["surface"], 22, p.MONO, "700", anchor="middle")
+    svg += p.text(74 + 18, 372 + 26, "–", t["secondary"], 22, p.MONO, "700", anchor="middle")
     svg += p.text(
         126,
         402,
