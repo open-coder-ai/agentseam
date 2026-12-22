@@ -1,12 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="t d">
   <title id="t">agentseam</title>
   <desc id="d">agentseam: one handler API over every coding agent's hooks, instruction files, plugin packaging and config. 0 of 351 capability-matrix cells are graded enforced.</desc>
-  <rect width="1280" height="640" fill="#fcfcfb"/>
-  <text x="72" y="296" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="72" font-weight="700" fill="#0b0b0b" text-anchor="start">agentseam</text>
-  <text x="74" y="344" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#52514e" text-anchor="start">one handler API over every coding agent's hooks — graded, not assumed</text>
-  <rect x="74" y="436" width="30" height="30" rx="3" fill="#d8d7d2"/>
-  <text x="89" y="457" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="15" font-weight="600" fill="#52514e" text-anchor="middle">–</text>
-  <text x="118" y="460" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#0b0b0b" text-anchor="start">0 of 351 capability-matrix cells graded enforced</text>
-  <text x="74" y="500" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#52514e" text-anchor="start">27 agents × 13 events, verified from src/agentseam/matrix.py — not one cell claims more than its evidence.</text>
-  <rect x="0" y="632" width="1280" height="8" rx="0" fill="#2a78d6"/>
+  <rect width="1280" height="640" fill="#0B1220"/>
+  <defs><radialGradient id="night" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(640 640) scale(1049.6 448)"><stop offset="0" stop-color="#2C4A84" stop-opacity="1"/><stop offset="0.66" stop-color="#101C40" stop-opacity="1"/><stop offset="1" stop-color="#020417" stop-opacity="1"/></radialGradient><radialGradient id="sun" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(640 570) scale(448 90)"><stop offset="0.04" stop-color="#FFF9DB" stop-opacity="1"/><stop offset="0.16" stop-color="#FFCD83" stop-opacity="1"/><stop offset="0.4" stop-color="#B77150" stop-opacity="0.4"/><stop offset="0.78" stop-color="#B77150" stop-opacity="0"/></radialGradient><radialGradient id="earth" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(640 570) scale(652.8 56)"><stop offset="0" stop-color="#FFFBE6" stop-opacity="1"/><stop offset="0.1" stop-color="#F4B568" stop-opacity="1"/><stop offset="0.27" stop-color="#638FDC" stop-opacity="1"/><stop offset="0.52" stop-color="#244276" stop-opacity="1"/><stop offset="1" stop-color="#070F29" stop-opacity="1"/></radialGradient><clipPath id="card"><rect width="1280" height="640"/></clipPath></defs>
+  <g clip-path="url(#card)"><rect width="1280" height="640" fill="url(#night)"/>
+  <circle cx="51.2" cy="51.2" r="1.6" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="166.4" cy="25.6" r="1.6" fill="#B3CCFF" opacity="0.6"/>
+  <circle cx="332.8" cy="70.4" r="1.6" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="486.4" cy="19.2" r="1.6" fill="#B3CCFF" opacity="0.6"/>
+  <circle cx="601.6" cy="89.6" r="1.6" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="678.4" cy="38.4" r="1.6" fill="#B3CCFF" opacity="0.6"/>
+  <circle cx="896" cy="76.8" r="1.6" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="1062.4" cy="25.6" r="1.6" fill="#B3CCFF" opacity="0.6"/>
+  <circle cx="1164.8" cy="172.8" r="1.6" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="1203.2" cy="57.6" r="1.6" fill="#B3CCFF" opacity="0.6"/>
+  <circle cx="1241.6" cy="281.6" r="1.6" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="844.8" cy="211.2" r="1.6" fill="#B3CCFF" opacity="0.6"/>
+  <circle cx="25.6" cy="262.4" r="1.6" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="1164.8" cy="396.8" r="1.6" fill="#B3CCFF" opacity="0.6"/>
+  <circle cx="972.8" cy="352" r="1.6" fill="#FFFFFF" opacity="0.6"/>
+  <rect width="1280" height="640" fill="url(#sun)"/>
+  <ellipse cx="640" cy="700" rx="1088" ry="130" fill="url(#earth)" stroke="#7AB4FF" stroke-width="2"/>
+  </g>
+  <text x="72" y="150" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="26" font-weight="700" fill="#FFDF99" text-anchor="start">THE PRIMITIVES LAYER</text>
+  <text x="72" y="250" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="88" font-weight="700" fill="#FFFFFF" text-anchor="start">agentseam</text>
+  <text x="74" y="312" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#D0DCF2" text-anchor="start">one handler API over every coding agent's hooks — graded, not assumed</text>
+  <rect x="74" y="372" width="36" height="36" rx="3" fill="#929292"/>
+  <text x="92" y="398" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="22" font-weight="700" fill="#0B1220" text-anchor="middle">–</text>
+  <text x="126" y="402" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="34" font-weight="600" fill="#FFFFFF" text-anchor="start">0 of 351 capability-matrix cells graded enforced</text>
+  <text x="74" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#B3C0DA" text-anchor="start">27 agents × 13 events, verified from src/agentseam/matrix.py — not one cell claims more than its evidence.</text>
 </svg>
