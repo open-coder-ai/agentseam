@@ -5,10 +5,10 @@ from __future__ import annotations
 import json
 
 import pytest
+from test_manual_driver import cli_main
 
 from agentseam import recordings
 from agentseam.probe import _shell, experiment, manual_driver
-from tests.test_manual_driver import cli_main
 
 
 class Copilot:
