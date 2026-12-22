@@ -25,7 +25,7 @@ def sky(w, h):
     night = ((0, low, 1), (0.66, middle, 1), (1, top, 1))
     sun = ((0.04, p.SUN[0], 1), (0.16, p.SUN[1], 1), (0.4, p.SUN[2], 0.4))
     sun += ((0.78, p.SUN[2], 0),)
-    earth = tuple((o, c, 1) for o, c in zip(_STOPS, p.EARTH))
+    earth = tuple((o, c, 1) for o, c in zip(_STOPS, p.EARTH, strict=True))
     out = "  <defs>" + _radial("night", (half, h), (w * 0.82, h * 0.7), night)
     out += _radial("sun", (half, rim), (w * 0.35, 90), sun)
     out += _radial("earth", (half, rim), (w * 0.51, 56), earth)
@@ -33,7 +33,8 @@ def sky(w, h):
     out += f'  <g clip-path="url(#card)"><rect width="{w:d}" height="{h:d}" fill="url(#night)"/>\n'
     for i, (x, y) in enumerate(_STARS):
         fill = p.STAR if i % 2 else p.INK
-        out += f'  <circle cx="{x * w / 100:g}" cy="{y * h / 100:g}" r="1.6" fill="{fill}" opacity="0.6"/>\n'
+        at = f'cx="{x * w / 100:g}" cy="{y * h / 100:g}"'
+        out += f'  <circle {at} r="1.6" fill="{fill}" opacity="0.6"/>\n'
     out += f'  <rect width="{w:d}" height="{h:d}" fill="url(#sun)"/>\n'
     out += f'  <ellipse cx="{half:g}" cy="{rim + 130:g}" rx="{w * 0.85:g}" ry="130" '
     out += f'fill="url(#earth)" stroke="{p.RIM}" stroke-width="2"/>\n'
