@@ -58,13 +58,15 @@ class TestDriverFromTheRegistry:
 
 class TestConformanceOverRecordings:
     def test_the_committed_recordings_agree_at_every_gate(self):
-        """claude_code and codex_cli are both witnessed at all three gates, and match trial for trial."""
+        """claude_code and codex_cli hold every trial at all three gates, cursor only some; all match."""
+        cursor = {"pre_tool": {"deny", "transform"}, "prompt_submit": {"deny"}, "stop": {"crash", "deny"}}
         assert conformance_report.events_recorded() == ["pre_tool", "prompt_submit", "stop"]
         for event in conformance_report.events_recorded():
             rows = conformance_report.compare(event)
-            assert rows
+            assert cursor[event] <= {row["trial"] for row in rows}
             for row in rows:
-                assert sorted(row["verdicts"]) == ["claude_code", "codex_cli"], (event, row["trial"])
+                expected = ["claude_code", "codex_cli"] + ["cursor"] * (row["trial"] in cursor[event])
+                assert sorted(row["verdicts"]) == expected, (event, row["trial"])
                 assert row["result"]["call"] == conformance.AGREED, (event, row["trial"])
 
     def test_one_recorded_agent_reads_undecidable_everywhere(self, monkeypatch):

@@ -10,6 +10,7 @@ from agentseam import harness, staleness
 from agentseam._data import load
 from agentseam.contract import PRE_TOOL, PROMPT_SUBMIT, STOP
 from agentseam.matrix_data import MATRIX
+from agentseam.probe import manual_driver
 
 #: Labels a tracking issue is created with. Created with --force if the repo lacks them.
 ISSUE_LABELS = ("evidence", "help wanted")
@@ -116,6 +117,12 @@ def _driver_notes(agent):
         "different one (an IDE, say), that run says nothing about it: pass your own command instead,",
         "with `{prompt}` left bare (see `docs/coverage-gaps.md`).",
     ]
+    if agent in manual_driver.AGENTS:
+        notes += [
+            "",
+            "For the desktop app, which has no command line, use `--driver manual --event all` instead: it",
+            "tells you what to do in the app (see `tools/VERIFY.md`).",
+        ]
     if record.get("isolation"):
         notes += [
             "",

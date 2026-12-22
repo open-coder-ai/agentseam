@@ -41,6 +41,7 @@ import sys
 import agentseam
 
 from .. import adapters, contract
+from ..adapters._windows import powershell_command
 from . import experiment_driver, experiment_probe, recorded_driver, reference_agent
 from .experiment_classify import MEANING
 from .experiment_classify import classify as _classify
@@ -71,11 +72,11 @@ EVENTS = (contract.PROMPT_SUBMIT, contract.PRE_TOOL, contract.STOP)
 _UNDOCUMENTED_NAMES_ITS_FIELD = ("unknown", "escalate")
 
 
-#: Agents whose hook entry takes its own `timeout` in seconds, under Claude Code's nesting.
+#: Agents whose hook entry takes its own `timeout` in seconds.
 #: Without one the `timeout` trial measures nothing there: the default is 600 s (Claude Code
-#: at PreToolUse and Stop since 2.1.3, Codex at all three gates), so a 90 s sleep just ends
-#: in silence and scores as fail-open.
-HOOK_TIMEOUT_AGENTS = ("claude_code", "codex_cli")
+#: at PreToolUse and Stop since 2.1.3, Codex at all three gates; Cursor documents no number),
+#: so a 90 s sleep just ends in silence and scores as fail-open.
+HOOK_TIMEOUT_AGENTS = ("claude_code", "codex_cli", "cursor")
 HOOK_TIMEOUT_SECONDS = 5
 
 
@@ -83,15 +84,36 @@ def _cap_hook_timeout(body):
     """Put a timeout the probe's sleep is certain to outlast on every hook entry in `body`."""
     for groups in body["hooks"].values():
         for group in groups:
-            for entry in group["hooks"]:
+            for entry in group.get("hooks", [group]):
                 entry["timeout"] = HOOK_TIMEOUT_SECONDS
 
 
-def _write_config(adapter, workspace, probe_command, event, *, cap_timeout=False):
+def _write_probe(probe_path, trial, record_dir, agent):
+    """Write one trial's probe source to `probe_path`."""
+    with open(probe_path, "w", encoding="utf-8") as fh:
+        fh.write(
+            experiment_probe.render(trial, record_dir, agent=agent, src_dir=_PACKAGE_ROOT, trigger_alt=TRIGGER_ALT)
+        )
+    # Owner-only. The probe is always invoked as `<interpreter> <path>`, so it never needs an
+    # execute bit, and nothing else on the machine needs to read it.
+    os.chmod(probe_path, 0o600)
+
+
+def _probe_command(agent, probe_path, *, windows=os.name == "nt"):
+    """The hook command line that runs the probe."""
+    if agent == "cursor" and windows:
+        # Cursor hands this to PowerShell, where a leading quoted path is a string, not a call.
+        if " " in sys.executable:
+            return powershell_command('"%s" "%s"' % (sys.executable, probe_path))
+        return '%s "%s"' % (sys.executable, probe_path)
+    return "%s %s" % (json.dumps(sys.executable), json.dumps(probe_path))
+
+
+def _write_config(adapter, workspace, probe_command, event, *, cap_timeout=False, **wiring):
     """Wire the probe into a config *inside the scratch workspace* and return its path."""
     config_path = os.path.join(workspace, adapter.CONFIG_PATH)
     os.makedirs(os.path.dirname(config_path), exist_ok=True)
-    body = adapter.hook_config([event], probe_command)
+    body = adapter.hook_config([event], probe_command, **wiring)
     if cap_timeout:
         _cap_hook_timeout(body)
     with open(config_path, "w", encoding="utf-8") as fh:
@@ -148,20 +170,8 @@ def run_trial(
     os.makedirs(record_dir)
     try:
         probe_path = os.path.join(workspace, "probe.py")
-        with open(probe_path, "w", encoding="utf-8") as fh:
-            fh.write(
-                experiment_probe.render(
-                    trial,
-                    record_dir,
-                    agent=agent,
-                    src_dir=_PACKAGE_ROOT,
-                    trigger_alt=TRIGGER_ALT,
-                )
-            )
-        # Owner-only. The probe is always invoked as `<interpreter> <path>` (below), so it
-        # never needs an execute bit, and nothing else on the machine needs to read it.
-        os.chmod(probe_path, 0o600)
-        probe_command = "%s %s" % (json.dumps(sys.executable), json.dumps(probe_path))
+        _write_probe(probe_path, trial, record_dir, agent)
+        probe_command = _probe_command(agent, probe_path)
         cap_timeout = trial == "timeout" and agent in HOOK_TIMEOUT_AGENTS
         config_path = _write_config(adapter, workspace, probe_command, event, cap_timeout=cap_timeout)
 

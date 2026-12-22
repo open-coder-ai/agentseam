@@ -157,7 +157,7 @@ to a silent pass-through.
 |---|---|---|---|
 | Claude Code | block + rewrite | `.claude/settings.json` | live-run · 2026-12-21 |
 | VS Code Copilot | block + rewrite | `.github/hooks/*.json` | live-run-partial · 2026-08-28 |
-| Cursor | block + rewrite (all tools, fail-open by default); `stop` returns a follow-up message | `.cursor/hooks.json` | live-run-partial · 2026-09-23 |
+| Cursor | block + rewrite (all tools, fail-open by default); `stop` returns a follow-up message | `.cursor/hooks.json` | live-run-partial · 2026-12-21 |
 | Gemini CLI | block + rewrite (fail-open); Google is sunsetting it for consumer tiers in favor of Antigravity CLI | `.gemini/settings.json` | vendor-source · 2026-08-28 |
 | OpenAI Codex CLI | block + rewrite (fail-open) | `.codex/hooks.json` | live-run · 2026-12-21 |
 | Windsurf | block via exit code only; no file-write event | `.devin/hooks.json` | third-party-install · 2026-08-26 |

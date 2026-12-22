@@ -38,6 +38,25 @@ server, and `SessionEnd` is not captured. Trust the folder, then trust the new h
 and continue", or `/hooks`). Ask it to run a command, type `/compact`, then `/quit`.
 On Windows the non-admin sandbox is enough.
 
+## Gate trials in a desktop app (Cursor)
+
+The desktop app has no command line, so `--driver manual` prepares each trial and you work the app.
+In PowerShell, from the clone, with the version from Cursor's Help > About:
+
+```powershell
+python tools/experiment.py run --agent cursor --driver manual --event all --agent-version <version> --record --reporter @yourhandle
+```
+
+It prints one folder to open in Cursor, once. Turn off your own Cursor hooks and third-party plugins
+first. Then, nine times: start a new chat, paste the prompt it shows (also put on the clipboard),
+wait for Cursor to stop, press Enter. Where nothing ran, and at `stop`, it also asks you to confirm
+that Cursor had finished; `y` records, `r` redoes, `s` skips. A trial whose hook never ran is never
+recorded.
+
+The two `crash-failclosed` runs do not go into the recording, which has no field for a hook setting.
+The kit prints them as a `method` line for the `fail_mode` evidence in `matrix.json`. `--record`
+replaces a gate's earlier trials, so record a gate in one run, without `--trial`.
+
 ## Why it is safe to run
 
 - **The probe always allows.** It records, answers "allow" in the agent's own dialect,
