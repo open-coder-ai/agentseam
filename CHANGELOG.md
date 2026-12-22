@@ -22,6 +22,11 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Claude Code is re-witnessed at 2.1.354** (Linux, 2026-12-21). All 24 gate trials match 2.1.275, and twelve events
   were seen to fire. The nine outside the gates are now `live-run-partial`, because only payload recognition was
   checked there. No block, rewrite or fail-mode claim changed.
+- **Codex CLI is re-witnessed at 0.179.0** (Windows, non-admin sandbox, 2026-12-21). All nine asserted gate claims
+  agree, and all nine mapped events were seen to fire, so the row is now `live-run`. The six outside the gates are
+  `live-run-partial`: only recognition was checked, and the adapter did not claim the `SessionEnd` payload, which reads
+  as Claude Code's (installed hooks name their agent). No block, rewrite or fail-mode claim changed. With a second
+  recording, `agentseam probe conformance` now compares the two agents, and they agree on every trial at all three gates.
 
 ### Fixed
 - **The probe can measure Codex CLI 0.179.0.** `--driver harness` never reached the hook. The `timeout` trial now caps

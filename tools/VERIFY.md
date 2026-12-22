@@ -1,8 +1,9 @@
 # Verifying an adapter against a real agent
 
-Fifteen of the seventeen adapters here rest on vendor documentation or source and have never had
-a real payload put through them; Claude Code and Cursor are the two that have. The matrix says so — `agentseam matrix --json` reports a `basis`
-per agent, and only Claude Code's is `live-run`. Docs go stale and field names get misread,
+Thirteen of the seventeen adapters here rest on documentation, source or a third-party install and
+have never had a real payload put through them; Claude Code, Codex CLI, Cursor and VS Code Copilot
+have. The matrix says so — `agentseam matrix --json` reports a `basis` per agent, and only Claude
+Code's and Codex CLI's are `live-run`. Docs go stale and field names get misread,
 and nothing in this repository would notice.
 
 This turns an hour at a real machine into evidence.

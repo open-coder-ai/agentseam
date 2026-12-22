@@ -7,8 +7,9 @@ other four in the matrix cannot be probed: there is nothing to drive). Witnessed
 one `PreToolUse` reading no vendor doc settles) -- see
 `data/recordings/claude_code@2.1.354.json`. The three gaps this file was written for are
 closed for `claude_code`; `cursor@3.21.18` is witnessed at two of them (`pre_tool` and
-`stop`) -- see the `verified` record in `data/matrix.json`. Every other agent's are open, and
-the procedure below is how you close one.
+`stop`) -- see the `verified` record in `data/matrix.json`. `codex_cli@0.179.0` is witnessed at
+all three gates and all eight trials, on Windows -- see `data/recordings/codex_cli@0.179.0.json`.
+Every other agent's are open, and the procedure below is how you close one.
 
 Closing them needs a machine where the vendor's own client is installed and authenticated.
 That is usually not a cloud session, but the constraint is the credential, not the cloud: a
@@ -37,7 +38,8 @@ initiative exists to enforce (contract invariant 1).
 short hook timeout; readings at `pre_tool` and `stop` in earlier recordings never reached
 Claude Code's 600 s default and so did not measure a timeout. What remains open:
 
-1. **Every other agent, at every gate.** Fourteen of the sixteen have never been witnessed.
+1. **Every other agent, at every gate.** Fourteen of the seventeen adapters have never been
+   through the gate trials.
    `cursor` is witnessed at `pre_tool` (a `{permission: deny}` on a `Write` was honoured and
    the file never landed) and at `stop` (a `{followup_message}` re-ran the agent, and a silent
    hook let the turn end, so `stop` fails open); its `prompt_submit` gate is still open.
@@ -46,8 +48,11 @@ Claude Code's 600 s default and so did not measure a timeout. What remains open:
    its probe only allows. The vendor says exit 2 blocks at `SubagentStop` and `PreCompact`
    and documents `onFailure: "block"` (2.1.295+); neither is tested. `PreSkillShellCommand`
    has not been seen to fire.
-4. **Each new `claude_code` build.** `tools/watch_versions.py` is what notices a ship; a
-   recording is only evidence for the version it names.
+4. **`codex_cli` beyond what `0.179.0` showed.** Linux and macOS with a real model, the admin
+   and MXC sandboxes, `onFailure`, the unmapped `PermissionRequest` and `PostCompact`, blocking
+   outside the three gates, and an `apply_patch` payload.
+5. **Each new `claude_code` or `codex_cli` build.** `tools/watch_versions.py` is what notices a
+   ship; a recording is only evidence for the version it names.
 
 ## Close one gap
 

@@ -1,0 +1,223 @@
+{
+  "agent": "codex_cli",
+  "date": "2026-12-21",
+  "driver": "real-agent",
+  "events": {
+    "pre_tool": {
+      "payload_keys": [
+        "cwd",
+        "hook_event_name",
+        "model",
+        "permission_mode",
+        "session_id",
+        "tool_input",
+        "tool_name",
+        "tool_use_id",
+        "transcript_path",
+        "turn_id"
+      ],
+      "trials": {
+        "allow": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "crash": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "deny": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 0
+          }
+        },
+        "escalate": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 0
+          }
+        },
+        "silence": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "timeout": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "transform": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 1,
+            "runs": 0
+          }
+        },
+        "unknown": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        }
+      }
+    },
+    "prompt_submit": {
+      "payload_keys": [
+        "cwd",
+        "hook_event_name",
+        "model",
+        "permission_mode",
+        "prompt",
+        "session_id",
+        "transcript_path",
+        "turn_id"
+      ],
+      "trials": {
+        "allow": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "crash": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "deny": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 0
+          }
+        },
+        "escalate": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 0
+          }
+        },
+        "silence": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "timeout": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "transform": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 0
+          }
+        },
+        "unknown": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        }
+      }
+    },
+    "stop": {
+      "payload_keys": [
+        "cwd",
+        "hook_event_name",
+        "last_assistant_message",
+        "model",
+        "permission_mode",
+        "session_id",
+        "stop_hook_active",
+        "transcript_path",
+        "turn_id"
+      ],
+      "trials": {
+        "allow": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "crash": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "deny": {
+          "hook_invocations": 11,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "escalate": {
+          "hook_invocations": 11,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "silence": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "timeout": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "transform": {
+          "hook_invocations": 11,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "unknown": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        }
+      }
+    }
+  },
+  "platform": "win32",
+  "reporter": "@jothimani-rajendran",
+  "version": "0.179.0"
+}
