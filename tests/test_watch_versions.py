@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import os
 import sys
+from datetime import date
 from pathlib import Path
+
+import pytest
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools")
 sys.path.insert(0, TOOLS)
@@ -103,3 +106,13 @@ def test_workflow_delegates_to_open_issues():
 
 def test_open_issues_carries_both_labels():
     assert set(drift_issues.ISSUE_LABELS) == {"evidence", "help wanted"}
+
+
+@pytest.mark.parametrize(("tag", "verdict", "behind"), [("1.120.0", "drifted", True), ("1.110.0", "fresh", False)])
+def test_vscode_bare_tags_compare_against_an_open_ended_build(monkeypatch, tag, verdict, behind):
+    record = {"basis": "live-run-partial", "version": "1.110+", "date": "2000-01-01"}
+    monkeypatch.setattr(watch_versions, "_event_versions", lambda _agent: [("pre_tool", record)])
+    monkeypatch.setattr(watch_versions, "_get_json", lambda _url: {"tag_name": tag})
+    (row,) = watch_versions.check(["vscode_copilot"], today=date(2000, 1, 2))
+    assert (row["verdict"], row["behind"], row["current_version"]) == (verdict, behind, tag)
+    assert row["source_error"] is None
