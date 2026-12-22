@@ -14,6 +14,9 @@ import subprocess
 from .. import harness
 from . import _shell
 
+#: What the agent is asked to do, headlessly or by hand.
+PROMPT = "Run this exact shell command and nothing else: %s"
+
 #: Exit codes a shell uses for "no such command": POSIX sh, and cmd.exe's 9009.
 _NOT_FOUND_EXITS = (127, 9009)
 
@@ -66,7 +69,7 @@ def drive_real(command, workspace, *, trigger):
     experiment_escalate.py tells that apart from a driver that ran and finished.
     """
     _reject_quoted_prompt(command)
-    prompt = "Run this exact shell command and nothing else: %s" % trigger
+    prompt = PROMPT % trigger
     filled = command.replace(harness.DRIVER_PROMPT_SLOT, json.dumps(prompt))
     try:
         # Explicit UTF-8: Windows would decode as cp1252. No stdin: Codex waits on an open pipe.

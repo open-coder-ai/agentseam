@@ -7,10 +7,16 @@ standalone CLI both call the identical engine and can never quietly drift apart.
 
 from __future__ import annotations
 
-import json
 import sys
 
-from . import conformance_report, experiment, experiment_probe, experiment_report, recorded_driver
+from . import (
+    conformance_report,
+    experiment,
+    experiment_probe,
+    experiment_report,
+    manual_driver,
+    recorded_driver,
+)
 
 
 def cmd_list(_args):
@@ -23,7 +29,7 @@ def cmd_list(_args):
 def cmd_run(args):
     """`agentseam probe run`: exercise one agent's hooks against a driver; table, or --report."""
     driver = recorded_driver.resolve_driver(args.agent, args.driver, event=args.event, version=args.agent_version)
-    refusal = experiment.driver_refusal(args.agent, driver)
+    refusal = manual_driver.refusal(args, driver) or experiment.driver_refusal(args.agent, driver)
     if refusal:
         print("agentseam probe run: %s" % refusal, file=sys.stderr)
         return 2
@@ -32,8 +38,10 @@ def cmd_run(args):
         # add_subparser below), so a bad --record invocation gets the identical error text
         # tools/experiment.py's own CLI gives -- one validation, not a second copy of it here.
         recorded_driver.check_record_args(args._parser, driver=driver, agent_version=args.agent_version)
+    if driver == manual_driver.DRIVER_NAME:
+        return manual_driver.run(args)
 
-    trials = args.trial or sorted(experiment_probe.BEHAVIOURS)
+    trials = args.trial or recorded_driver.default_trials(args.agent, driver, args.event, args.agent_version)
     keep = args.keep or args.record
     results = [
         experiment.run_trial(
@@ -43,14 +51,7 @@ def cmd_run(args):
     ]
     if args.record:
         recorded_driver.finalize_record(args, results)
-    if args.report:
-        report = experiment_report.as_report(results, version=args.agent_version, reporter=args.reporter)
-        print(json.dumps(report, indent=2))
-        return 0
-    if args.json:
-        print(json.dumps(results, indent=2))
-        return 0
-    return experiment_report.render(results, agent=args.agent, event=args.event, driver=driver)
+    return experiment_report.emit(args, [results], driver)
 
 
 def cmd_conformance(args):
@@ -70,8 +71,8 @@ def add_subparser(sub, *, default_event):
     run.add_argument(
         "--event",
         default=default_event,
-        choices=experiment.EVENTS,
-        help="which gate to wire the probe at (default: pre_tool)",
+        choices=(*experiment.EVENTS, manual_driver.ALL_GATES),
+        help="which gate to wire the probe at (default: pre_tool; all: manual driver only)",
     )
     recorded_driver.add_cli_args(run)
     run.add_argument("--keep", action="store_true", help="leave the scratch workspace for inspection")

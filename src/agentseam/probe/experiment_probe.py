@@ -47,7 +47,7 @@ SILENT_TRIALS = ("crash", "silence", "timeout")
 STOP_REFUSAL_CAP = 10
 
 #: How long the `timeout` trial sleeps. It must outlast the hook timeout in force or it
-#: measures silence instead: Cursor's default is 30 s, and Claude Code's and Codex's are 600 s, so
+#: measures silence instead: Claude Code's and Codex's defaults are 600 s and Cursor's is unstated, so
 #: experiment.py sets a short one there (HOOK_TIMEOUT_SECONDS). The harness caps the whole
 #: trial well above this, so a stalled agent is still observed, not killed with the probe.
 TIMEOUT_SLEEP_SECONDS = 90

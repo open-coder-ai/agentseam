@@ -8,6 +8,7 @@ should be legible without wading through subprocess plumbing.
 
 from __future__ import annotations
 
+import json
 import sys
 from datetime import date
 
@@ -119,6 +120,23 @@ def _recorded_report(results, measured, *, today=None):
         "experiments": measured,
         "platform": sys.platform,
     }
+
+
+def emit(args, gates, driver):
+    """Print one or more gates' results as `args` asks; non-zero when a table shows a disagreement."""
+    if args.report:
+        reports = [as_report(r, version=args.agent_version, reporter=args.reporter) for r in gates]
+        print(json.dumps(reports[0] if len(reports) == 1 else reports, indent=2))
+        return 0
+    if args.json:
+        print(json.dumps([r for results in gates for r in results], indent=2))
+        return 0
+    status = 0
+    for index, results in enumerate(gates):
+        if index:
+            print()
+        status |= render(results, agent=args.agent, event=results[0]["event"], driver=driver)
+    return status
 
 
 def render(results, *, agent, event, driver):

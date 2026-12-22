@@ -10,11 +10,10 @@ entry points share the one engine and can never quietly drift apart.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 
 from .. import contract
-from . import experiment, experiment_probe, experiment_report, recorded_driver
+from . import experiment, experiment_probe, experiment_report, manual_driver, recorded_driver
 
 
 def main(argv=None):
@@ -28,8 +27,8 @@ def main(argv=None):
     run.add_argument(
         "--event",
         default=contract.PRE_TOOL,
-        choices=experiment.EVENTS,
-        help="which gate to wire the probe at (default: pre_tool)",
+        choices=(*experiment.EVENTS, manual_driver.ALL_GATES),
+        help="which gate to wire the probe at (default: pre_tool; all: manual driver only)",
     )
     recorded_driver.add_cli_args(run)
     run.add_argument("--keep", action="store_true", help="leave the scratch workspace for inspection")
@@ -45,14 +44,16 @@ def main(argv=None):
         return 0
 
     args.driver = recorded_driver.resolve_driver(args.agent, args.driver, event=args.event, version=args.agent_version)
-    refusal = experiment.driver_refusal(args.agent, args.driver)
+    refusal = manual_driver.refusal(args, args.driver) or experiment.driver_refusal(args.agent, args.driver)
     if refusal:
         print("experiment.py run: %s" % refusal, file=sys.stderr)
         return 2
     if args.record:
         recorded_driver.check_record_args(parser, driver=args.driver, agent_version=args.agent_version)
+    if args.driver == manual_driver.DRIVER_NAME:
+        return manual_driver.run(args)
 
-    trials = args.trial or sorted(experiment_probe.BEHAVIOURS)
+    trials = args.trial or recorded_driver.default_trials(args.agent, args.driver, args.event, args.agent_version)
     keep = args.keep or args.record
     results = [
         experiment.run_trial(
@@ -62,14 +63,7 @@ def main(argv=None):
     ]
     if args.record:
         recorded_driver.finalize_record(args, results)
-    if args.report:
-        report = experiment_report.as_report(results, version=args.agent_version, reporter=args.reporter)
-        print(json.dumps(report, indent=2))
-        return 0
-    if args.json:
-        print(json.dumps(results, indent=2))
-        return 0
-    return experiment_report.render(results, agent=args.agent, event=args.event, driver=args.driver)
+    return experiment_report.emit(args, [results], args.driver)
 
 
 if __name__ == "__main__":

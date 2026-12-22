@@ -27,6 +27,7 @@ from datetime import date
 
 from .. import harness, recordings
 from ..evidence_report import RECORDED_DRIVER, REFERENCE_DRIVER
+from . import experiment_probe
 
 #: The driver name tools/experiment.py dispatches on.
 DRIVER_NAME = RECORDED_DRIVER
@@ -54,14 +55,22 @@ def has_recording(agent, event=None, version=None):
     return event is None or event in (body.get("events") or {})
 
 
+def default_trials(agent, driver, event, version=None):
+    """The trials an unselected run takes: every one, or only those a replayed gate holds."""
+    if driver != DRIVER_NAME:
+        return sorted(experiment_probe.BEHAVIOURS)
+    body = recordings.load_recording(agent, version) or {}
+    return sorted(((body.get("events") or {}).get(event) or {}).get("trials") or ())
+
+
 def add_cli_args(run_parser):
     """--driver and --record, added here since both concern only this module's behaviour."""
     run_parser.add_argument(
         "--driver",
         default=None,
         help="'reference', 'recorded', 'harness' (the invocation agentseam.harness records "
-        "for --agent), or a shell template containing {prompt}; default: 'recorded' if a "
-        "recording covers --agent at --event, else 'reference'",
+        "for --agent), 'manual' (you work a desktop app by hand), or a shell template containing "
+        "{prompt}; default: 'recorded' if a recording covers --agent at --event, else 'reference'",
     )
     run_parser.add_argument(
         "--record", action="store_true", help="freeze this run into data/recordings/<agent>@<agent-version>.json"

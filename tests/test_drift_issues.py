@@ -179,6 +179,11 @@ def test_stale_with_no_current_version_opens_an_issue_that_reads_correctly(gh):
     assert "by hand" not in body
 
 
+def test_a_desktop_app_is_offered_the_manual_driver():
+    body = drift_issues.issue_body_for_agent("cursor", [_row(agent="cursor", event="stop")])
+    assert "--driver manual --event all" in body
+
+
 def test_an_agent_without_a_harness_row_gets_a_bare_prompt_template():
     body = drift_issues.issue_body_for_agent("vscode_copilot", [_row(agent="vscode_copilot", event="stop")])
     assert "--driver '<your-client-command> {prompt}'" in body

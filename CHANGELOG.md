@@ -7,10 +7,15 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **`agentseam probe run --driver manual` (Cursor desktop).** The kit prepares each gate trial in one folder, you send
+  the prompt in the app and press Enter, and the usual classifier reads the result. `--event all` covers the three
+  gates in nine runs. A hook that never ran is retried or skipped, never recorded.
 - **`agentseam doctor --no-fail-on-stale`.** Stale rows are still printed but no longer set the exit code. The default
   is unchanged: `doctor` exits 1 for a row older than 90 days.
 
 ### Changed
+- **The probe's Cursor hook command is written for PowerShell on Windows**, where the earlier quoted interpreter path
+  is not a command, so the hook would not have run. The `timeout` trial now sets a 5 s hook timeout for Cursor too.
 - **`agentseam probe run --driver harness` uses its own Codex command line** (`probe_argv` in `harness.json`), adding
   `--skip-git-repo-check`, `--trust` and `--dangerously-bypass-hook-trust`. The last runs every enabled hook without
   review and `--trust` writes a project entry per trial, so use a throwaway `CODEX_HOME`. The shared `argv` is unchanged.
@@ -29,6 +34,9 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   recording, `agentseam probe conformance` now compares the two agents, and they agree on every trial at all three gates.
 
 ### Fixed
+
+- **A replayed `probe run` without `--trial` takes only the trials the recording holds**; a partial recording used to
+  end in `NoRecording`.
 - **The probe can measure Codex CLI 0.179.0.** `--driver harness` never reached the hook. The `timeout` trial now caps
   the hook at 5 s (Codex's default is 600 s). At `stop` the probe stops refusing after 10 calls, because Codex never ends
   a refused Stop itself, and `escalate` there no longer reads `prompted` when the driver finished.
