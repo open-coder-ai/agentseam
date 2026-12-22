@@ -7,8 +7,8 @@ name: Evidence staleness
 # Linux only, no agent installs, no licences, no credentials beyond the default token.
 on:
   schedule:
-    # Weekly. Vendor release cadences are measured in days, so daily would mostly open
-    # the same issue twice; anything slower and a drifted row sits unflagged for a sprint.
+    # Weekly. Vendor release cadences are measured in days, so daily would mostly rewrite
+    # the same issue; anything slower and a drifted row sits unflagged for a sprint.
     - cron: "17 6 * * 1"
   workflow_dispatch:
   pull_request:
@@ -22,6 +22,7 @@ on:
       - "src/agentseam/staleness.py"
       - "tools/recorded_driver.py"
       - "tools/watch_versions.py"
+      - "tools/drift_issues.py"
 
 permissions:
   contents: read
@@ -63,12 +64,15 @@ jobs:
             drift.txt
             drift.json
 
-  # Opening the issue is a separate job so the check above needs no write permission,
+  # Writing issues is a separate job so the check above needs no write permission,
   # and so a token problem here can never mask a drift result.
   report:
     needs: check
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    # Two overlapping runs could each find no tracking issue and both open one.
+    concurrency:
+      group: evidence-tracking-issues
     permissions:
       contents: read
       issues: write
@@ -81,7 +85,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Open one issue per drifted agent (skips an agent that already has one open)
+      - name: Open, update or close the one tracking issue per agent (drifted or stale)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

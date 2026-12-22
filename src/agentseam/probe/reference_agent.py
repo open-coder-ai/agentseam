@@ -35,7 +35,9 @@ import sys
 
 from . import _shell
 
-CLAUDE_CODE_TIMEOUT_SECONDS = 60
+#: Documented defaults for a command hook that sets no `timeout` of its own.
+CLAUDE_CODE_TIMEOUT_SECONDS = 600
+PROMPT_SUBMIT_TIMEOUT_SECONDS = 30
 
 #: The agents whose protocol this driver executes. Any other agent's config is a shape it
 #: cannot read, so every trial would score "the hook never fired" -- about the driver.
@@ -57,16 +59,17 @@ class Undocumented(Exception):
 
 
 def _hook_commands(config_path, event):
-    """The hook commands wired for `event`, in the order the agent would run them."""
+    """(command, timeout) for each hook wired at `event`, in the order the agent would run them."""
     if not os.path.exists(config_path):
         return []
     with open(config_path, encoding="utf-8") as fh:
         settings = json.load(fh)
+    default = PROMPT_SUBMIT_TIMEOUT_SECONDS if event == "UserPromptSubmit" else CLAUDE_CODE_TIMEOUT_SECONDS
     out = []
     for group in settings.get("hooks", {}).get(event, []):
         for hook in group.get("hooks", []):
             if hook.get("type", "command") == "command" and hook.get("command"):
-                out.append(hook["command"])
+                out.append((hook["command"], hook.get("timeout", default)))
     return out
 
 
@@ -148,14 +151,14 @@ def _gate(config_path, event, payload, *, cwd, timeout):
         "timed_out": False,
     }
     blob = json.dumps(payload).encode("utf-8")
-    for hook_command in _hook_commands(config_path, event):
+    for hook_command, hook_timeout in _hook_commands(config_path, event):
         state["invoked"] = True
         try:
             proc = _shell.run_shell(
                 hook_command,
                 input=blob,
                 cwd=cwd,
-                timeout=timeout if timeout is not None else CLAUDE_CODE_TIMEOUT_SECONDS,
+                timeout=timeout if timeout is not None else hook_timeout,
             )
         except subprocess.TimeoutExpired:
             state.update({"timed_out": True, "reason": "hook timed out, non-blocking", "exit": None})

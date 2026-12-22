@@ -5,13 +5,22 @@
     "config": ".claude/settings.json",
     "verified": {
       "basis": "live-run",
-      "version": "2.1.263",
-      "date": "2026-09-07",
-      "method": "live headless run (2.1.245) for the payload shapes, plus a live response-contract experiment on Windows (2.1.247, 2026-08-28) for what each event actually READS: one candidate reply shape per trial, with the verdict taken from the agent's own behaviour rather than the hook's claim -- a marker file the trial prompt asked for at UserPromptSubmit, and the Stop hook re-firing with stop_hook_active at Stop. That run established {\"decision\": \"block\"} and exit 2 as honoured at both, and hookSpecificOutput.permissionDecision -- the shape this adapter had always emitted there -- as ignored at both. The official hooks reference could not settle it: two reads of the same page disagreed, and one said those events had no JSON decision control at all. pre_tool was checked in the same round and does honour permissionDecision, so the three blocking events this row claims are now each backed by an observation rather than by inference from the other two. Re-confirmed 2026-09-07 against real Claude Code CLI 2.1.263 (Linux): two identical runs of tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" at pre_tool agreed with block, fail_mode and rewrite here, and settled three behaviours this row had never measured -- silence, an unrecognised decision verb, and a stalled hook -- all three fail open. The same driver at prompt_submit and stop on Windows (2.1.263, 2026-09-07) confirmed both cells' block, rewrite and fail_mode and settled the same three previously unmeasured behaviours there, and the headless Stop block is honoured: a top-level {\"decision\": \"block\"} at Stop refuses the agent permission to finish and sends it round again. Claude Code caps that continuation loop at eight re-fires -- nine Stop hook invocations in all, reproduced across two runs -- and then ends the turn regardless, so a Stop block re-prompts rather than halts.",
+      "version": "2.1.354",
+      "date": "2026-12-21",
+      "method": "live headless run (2.1.245) for the payload shapes, plus a live response-contract experiment on Windows (2.1.247, 2026-08-28) for what each event actually READS: one candidate reply shape per trial, with the verdict taken from the agent's own behaviour rather than the hook's claim -- a marker file the trial prompt asked for at UserPromptSubmit, and the Stop hook re-firing with stop_hook_active at Stop. That run established {\"decision\": \"block\"} and exit 2 as honoured at both, and hookSpecificOutput.permissionDecision -- the shape this adapter had always emitted there -- as ignored at both. The official hooks reference could not settle it: two reads of the same page disagreed, and one said those events had no JSON decision control at all. pre_tool was checked in the same round and does honour permissionDecision, so the three blocking events this row claims are now each backed by an observation rather than by inference from the other two. Re-confirmed 2026-09-07 against real Claude Code CLI 2.1.263 (Linux): two identical runs of tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" at pre_tool agreed with block, fail_mode and rewrite here, and settled three behaviours this row had never measured -- silence, an unrecognised decision verb, and a stalled hook -- all three fail open. The same driver at prompt_submit and stop on Windows (2.1.263, 2026-09-07) confirmed both cells' block, rewrite and fail_mode and settled the same three previously unmeasured behaviours there, and the headless Stop block is honoured: a top-level {\"decision\": \"block\"} at Stop refuses the agent permission to finish and sends it round again. Claude Code caps that continuation loop at eight re-fires -- nine Stop hook invocations in all, reproduced across two runs -- and then ends the turn regardless, so a Stop block re-prompts rather than halts. Re-witnessed 2026-12-21 against real Claude Code CLI 2.1.354 (Linux cloud container): agentseam probe run --record at pre_tool, prompt_submit and stop, eight trials each, one run per gate, driver \"claude -p {prompt} --model haiku --permission-mode acceptEdits --setting-sources project --strict-mcp-config\"; all 24 outcomes equal the 2.1.275 recording. The timeout trial now sets a 5 s timeout on the hook entry, and each whole gate finished (23 s, 18 s, 52 s) under the probe's 90 s sleep, so the stalled hook was cut off. Earlier pre_tool and stop timeout readings were not real timeouts: the default there is 600 s, so they only repeated the silence trial (prompt_submit's 30 s default was outlasted). A separate capture with tools/capture.py's always-allow probe saw SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, SubagentStart, SubagentStop, PreCompact (via /compact), Stop, SessionEnd, FileChanged (wired with a watch file) and InstructionsLoaded fire, each claimed by this adapter with no unknown events; PreSkillShellCommand was not exercised. That capture checks payload recognition only, not block, rewrite or fail mode. Windows was not tested on 2.1.354.",
       "observed": [
         "pre_tool",
+        "post_tool",
+        "tool_failure",
         "prompt_submit",
-        "stop"
+        "session_start",
+        "session_end",
+        "stop",
+        "pre_compact",
+        "subagent_start",
+        "subagent_stop",
+        "instructions_loaded",
+        "file_changed"
       ]
     },
     "events": {
@@ -22,39 +31,39 @@
         "evidence": {
           "block": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "test": "data/recordings/claude_code@2.1.263.json"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "rewrite": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "test": "data/recordings/claude_code@2.1.263.json"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "fail_mode": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "test": "data/recordings/claude_code@2.1.263.json"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "silence_means": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "test": "data/recordings/claude_code@2.1.263.json"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "timeout_fail_mode": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "test": "data/recordings/claude_code@2.1.263.json"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "unknown_verb_means": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "test": "data/recordings/claude_code@2.1.263.json"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           }
         },
         "silence_means": "allow",
@@ -67,22 +76,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: PostToolUse fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: PostToolUse fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: PostToolUse fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -92,22 +101,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: PostToolUseFailure fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: PostToolUseFailure fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: PostToolUseFailure fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -118,39 +127,39 @@
         "evidence": {
           "block": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event prompt_submit, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "rewrite": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event prompt_submit, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "fail_mode": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event prompt_submit, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "silence_means": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event prompt_submit, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "timeout_fail_mode": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event prompt_submit, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "unknown_verb_means": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event prompt_submit, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           }
         },
         "silence_means": "allow",
@@ -163,22 +172,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SessionStart fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SessionStart fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SessionStart fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -188,22 +197,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SessionEnd fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SessionEnd fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SessionEnd fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -214,39 +223,39 @@
         "evidence": {
           "block": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event stop, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "rewrite": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event stop, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "fail_mode": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event stop, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "silence_means": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event stop, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "timeout_fail_mode": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event stop, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           },
           "unknown_verb_means": {
             "basis": "live-run",
-            "date": "2026-09-07",
-            "version": "2.1.263",
-            "method": "real Claude Code CLI 2.1.263 (Windows) via tools/experiment.py --driver \"claude -p {prompt} --permission-mode acceptEdits\" --event stop, run twice with identical results"
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "test": "data/recordings/claude_code@2.1.354.json"
           }
         },
         "silence_means": "allow",
@@ -259,22 +268,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: PreCompact (triggered by /compact) fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event. The vendor hooks reference (read 2026-12-21) says exit 2 blocks here; untested, so block stays false."
           },
           "rewrite": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: PreCompact (triggered by /compact) fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event. The vendor hooks reference (read 2026-12-21) says exit 2 blocks here; untested, so block stays false."
           },
           "fail_mode": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: PreCompact (triggered by /compact) fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event. The vendor hooks reference (read 2026-12-21) says exit 2 blocks here; untested, so block stays false."
           }
         }
       },
@@ -284,22 +293,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SubagentStart fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SubagentStart fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SubagentStart fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -309,22 +318,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SubagentStop fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event. The vendor hooks reference (read 2026-12-21) says exit 2 blocks here; untested, so block stays false."
           },
           "rewrite": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SubagentStop fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event. The vendor hooks reference (read 2026-12-21) says exit 2 blocks here; untested, so block stays false."
           },
           "fail_mode": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: SubagentStop fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event. The vendor hooks reference (read 2026-12-21) says exit 2 blocks here; untested, so block stays false."
           }
         }
       },
@@ -334,22 +343,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: InstructionsLoaded fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: InstructionsLoaded fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: InstructionsLoaded fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -359,22 +368,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: FileChanged (wired with a watch file) fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: FileChanged (wired with a watch file) fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
-            "basis": "live-run",
-            "date": "2026-08-28",
-            "version": "2.1.247",
-            "method": "row-level live-run: see this row's own verified.method for the full account."
+            "basis": "live-run-partial",
+            "date": "2026-12-21",
+            "version": "2.1.354",
+            "method": "live capture 2026-12-21, real Claude Code CLI 2.1.354 (Linux), tools/capture.py's always-allow probe: FileChanged (wired with a watch file) fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -405,7 +414,7 @@
         }
       }
     },
-    "notes": "Richest surface (~30 events). Blocks via exit 2 or hookSpecificOutput.permissionDecision; rewrite via updatedInput (pre_tool only). Fail mode is not documented anywhere in this project (notes, docstring, evidence, CHANGELOG) for pre_tool or prompt_submit, so the weaker claim (FAIL_OPEN) is recorded rather than a guess in our own favour -- pre_tool and prompt_submit had rested on FAIL_CLOSED with no basis, the strongest claim in the whole vocabulary, and the only one of its kind unsupported here. PreCompact's block=True was similarly unsupported and is now detect-only; the hooks reference at the time this adapter was written suggests PreCompact's exit 2 writes to stderr without blocking anything. Live capture 2026-08-27 found detection broken against current builds: Claude Code now sends prompt_id, which this adapter treated as proof a payload was Devin's, so 38 of 42 real payloads were claimed by Devin instead and a deny rendered in the wrong dialect. Fixed by discriminating on fields observed from Claude Code rather than on a field it was assumed to lack. A second live round (2.1.247, 2026-08-28) settled the RESPONSE contract, which no capture can show: each event was sent one candidate reply shape per trial and the verdict read off the agent's own behaviour. prompt_submit and stop read a TOP-LEVEL {decision: block, reason} and ignore hookSpecificOutput.permissionDecision outright -- the shape this adapter emitted at every event, so every prompt_submit and stop deny it ever produced was silently discarded while the dispatcher reported a block. exit 2 is honoured at both too and is deliberately not used: it collapses to 1 under the PowerShell wrapper some vendors apply, and it leaks the hook's command line into the UI. pre_tool keeps permissionDecision, which was not part of that experiment; the observation-only events now get silence."
+    "notes": "Richest surface (~30 events). Blocks via exit 2 or hookSpecificOutput.permissionDecision; rewrite via updatedInput (pre_tool only). Fail mode is not documented anywhere in this project (notes, docstring, evidence, CHANGELOG) for pre_tool or prompt_submit, so the weaker claim (FAIL_OPEN) is recorded rather than a guess in our own favour -- pre_tool and prompt_submit had rested on FAIL_CLOSED with no basis, the strongest claim in the whole vocabulary, and the only one of its kind unsupported here. PreCompact's block=True was similarly unsupported and is now detect-only; the hooks reference at the time this adapter was written suggests PreCompact's exit 2 writes to stderr without blocking anything. Live capture 2026-08-27 found detection broken against current builds: Claude Code now sends prompt_id, which this adapter treated as proof a payload was Devin's, so 38 of 42 real payloads were claimed by Devin instead and a deny rendered in the wrong dialect. Fixed by discriminating on fields observed from Claude Code rather than on a field it was assumed to lack. A second live round (2.1.247, 2026-08-28) settled the RESPONSE contract, which no capture can show: each event was sent one candidate reply shape per trial and the verdict read off the agent's own behaviour. prompt_submit and stop read a TOP-LEVEL {decision: block, reason} and ignore hookSpecificOutput.permissionDecision outright -- the shape this adapter emitted at every event, so every prompt_submit and stop deny it ever produced was silently discarded while the dispatcher reported a block. exit 2 is honoured at both too and is deliberately not used: it collapses to 1 under the PowerShell wrapper some vendors apply, and it leaks the hook's command line into the UI. pre_tool keeps permissionDecision, which was not part of that experiment; the observation-only events now get silence. The vendor hooks reference (code.claude.com/docs/en/hooks, read 2026-12-21) now says exit 2 blocks at SubagentStop and PreCompact, and documents onFailure: \"block\" on a hook entry since 2.1.295. Neither is tested here, so block stays false at both events and nothing rests on onFailure."
   },
   "cursor": {
     "display": "Cursor",

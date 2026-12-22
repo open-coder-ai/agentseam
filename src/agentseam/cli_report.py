@@ -101,7 +101,7 @@ def _cmd_doctor(args):
         # offline. tools/watch_versions.py is what supplies a current version, and the
         # verdict vocabulary is shared so both surfaces read the same.
         state = staleness_mod.status(row["verified"], today=today)
-        if state["verdict"] == staleness_mod.STALE:
+        if state["verdict"] == staleness_mod.STALE and getattr(args, "fail_on_stale", True):
             rc = 1
         print(
             "%-16s wired=%-5s verified=%s (%s)"

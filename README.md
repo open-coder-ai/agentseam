@@ -155,7 +155,7 @@ to a silent pass-through.
 
 | Agent | What it enforces | Config file | Verified |
 |---|---|---|---|
-| Claude Code | block + rewrite | `.claude/settings.json` | live-run · 2026-09-07 |
+| Claude Code | block + rewrite | `.claude/settings.json` | live-run · 2026-12-21 |
 | VS Code Copilot | block + rewrite | `.github/hooks/*.json` | live-run-partial · 2026-08-28 |
 | Cursor | block + rewrite (all tools, fail-open by default); `stop` returns a follow-up message | `.cursor/hooks.json` | live-run-partial · 2026-09-23 |
 | Gemini CLI | block + rewrite (fail-open); Google is sunsetting it for consumer tiers in favor of Antigravity CLI | `.gemini/settings.json` | vendor-source · 2026-08-28 |

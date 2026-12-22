@@ -206,6 +206,9 @@ def _main(argv=None):
 
     d = sub.add_parser("doctor", help="what is wired here; flag stale capability claims")
     d.add_argument("--repo", default=".")
+    d.add_argument(
+        "--no-fail-on-stale", dest="fail_on_stale", action="store_false", help="report stale rows but exit 0 for them"
+    )
     d.set_defaults(fn=_cmd_doctor)
     probe.cli.add_subparser(sub, default_event=PRE_TOOL)  # armed: probe/cli.py owns its own wiring (review budget)
 
