@@ -21,6 +21,9 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   checked there. No block, rewrite or fail-mode claim changed.
 
 ### Fixed
+- **The staleness watcher follows VS Code releases for `vscode_copilot` and `copilot`** (`microsoft/vscode`). Both
+  rows pin VS Code builds, and the former feed, `microsoft/vscode-copilot-release`, returned an HTTP error in CI on
+  2026-12-22.
 - **The probe's `timeout` trial now reaches a timeout on Claude Code.** It sets a 5 s timeout on the hook entry. The
   default at `PreToolUse` and `Stop` is 600 s, longer than the trial's 90 s sleep, so earlier readings there repeated
   `silence`. The reference agent now uses the documented 600 s and 30 s defaults and honours a per-hook `timeout`.
