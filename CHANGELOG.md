@@ -27,7 +27,9 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **The probe can measure Codex CLI 0.179.0.** `--driver harness` never reached the hook. The `timeout` trial now caps
   the hook at 5 s (Codex's default is 600 s). At `stop` the probe stops refusing after 10 calls, because Codex never ends
   a refused Stop itself, and `escalate` there no longer reads `prompted` when the driver finished.
-- **Probe runs on Windows and killed runs.** A sentinel written as UTF-16 by Windows PowerShell 5.1 is counted, driver
+- **Probe runs on Windows and killed runs.** The scratch workspace inherits the TEMP directory's ACL, so Codex's
+  sandbox can write in it (CPython 3.12.4+ makes `mkdtemp` owner-only there); a blocked `allow` no longer blames only
+  the dialect. A sentinel written as UTF-16 by Windows PowerShell 5.1 is counted, driver
   output is decoded as UTF-8, the driver gets no stdin, and a timed-out run no longer breaks `--json`. When the hook
   never fired and the driver failed, the reading gives its exit code and stderr.
 - **The staleness watcher follows VS Code releases for `vscode_copilot` and `copilot`** (`microsoft/vscode`). Both

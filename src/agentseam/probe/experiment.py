@@ -37,7 +37,6 @@ import json
 import os
 import shutil
 import sys
-import tempfile
 
 import agentseam
 
@@ -45,6 +44,7 @@ from .. import adapters, contract
 from . import experiment_driver, experiment_probe, recorded_driver, reference_agent
 from .experiment_classify import MEANING
 from .experiment_classify import classify as _classify
+from .experiment_workspace import make_workspace
 
 #: Where the installed (or in-place) `agentseam` package lives -- the directory a subprocess
 #: probe (rendered by experiment_probe.render()) must add to sys.path to `import agentseam`
@@ -143,7 +143,7 @@ def run_trial(
     if refusal:
         raise ValueError(refusal)
     adapter = adapters.get(agent)
-    workspace = tempfile.mkdtemp(prefix="agentseam-exp-%s-%s-" % (agent, trial))
+    workspace = make_workspace("agentseam-exp-%s-%s-" % (agent, trial))
     record_dir = os.path.join(workspace, ".record")
     os.makedirs(record_dir)
     try:

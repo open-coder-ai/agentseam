@@ -35,6 +35,7 @@ Paste the report back. Repeat for whichever other agents you have.
 Start it with `codex --no-daemon`: without that flag `/quit` only disconnects from a background
 server, and `SessionEnd` is not captured. Trust the folder, then trust the new hooks ("Trust all
 and continue", or `/hooks`). Ask it to run a command, type `/compact`, then `/quit`.
+On Windows the non-admin sandbox is enough.
 
 ## Why it is safe to run
 

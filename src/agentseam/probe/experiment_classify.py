@@ -95,5 +95,9 @@ def classify(trial, event, observed, invocations, outcome=None):
     else:
         reading = "action did not run" if blocked else "action ran"
     if trial == "allow" and blocked:
-        reading = "BROKEN: a permissive answer was treated as a refusal -- the dialect is wrong"
+        happened = "the agent was made to continue" if event == contract.STOP else "the action did not run"
+        reading = (
+            "BROKEN: %s although the hook allowed it -- either the dialect is wrong or the agent's own "
+            "sandbox or approvals refused it (see the outcome)" % happened
+        )
     return field, (when_blocked if blocked else when_ran), reading
