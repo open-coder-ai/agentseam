@@ -13,14 +13,18 @@ illustrates.
 
 import pathlib
 import re
+import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "figures"))
+
+import palette as p  # noqa: E402  (needs the path above)
+
+#: The mark keeps its own two colours: the logo is not part of the page theme.
 NAVY = "#0D1626"
-PANEL = "#111E33"
 GOLD = "#D9B45C"
-DIM = "#8A7340"
-COOL = "#9FB0C4"
-FAINT = "#5A6B80"
-WHITE = "#E8EEF6"
+#: Everything else on the card is the shared figure palette.
+GROUND, PANEL, LINE = p.GROUND, p.PANEL, p.LINE
+ACCENT, WHITE, SOFT, QUIET = p.GOLD, p.INK, p.SOFT, p.QUIET
 FONT = "Geist Mono"
 W, H = 1280, 640
 S = 512
@@ -126,27 +130,28 @@ def badge(cx, cy, size):
 def column(x, y, w, h, groups):
     """One bordered panel holding one or more labelled lists."""
     parts = [
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{PANEL}" '
-        f'stroke="{GOLD}" stroke-opacity="0.16" stroke-width="1"/>'
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{PANEL}" stroke="{LINE}" stroke-width="1"/>'
     ]
     pad = 17
     cy = y + 29
     for index, (label, rows) in enumerate(groups):
         if index:
             cy += 20
-        parts.append(f'<circle cx="{x + pad + 3}" cy="{cy - 4}" r="2.6" fill="{GOLD}" fill-opacity="0.9"/>')
-        parts.append(text(x + pad + 13, cy, 11, GOLD, label, weight=700, tracking=2.3))
-        parts.append(text(x + w - pad, cy, 14, GOLD, str(len(rows)), weight=700, anchor="end"))
+        parts.append(f'<circle cx="{x + pad + 3}" cy="{cy - 4}" r="2.6" fill="{ACCENT}" fill-opacity="0.9"/>')
+        parts.append(text(x + pad + 13, cy, 11, ACCENT, label, weight=700, tracking=2.3))
+        parts.append(text(x + w - pad, cy, 14, ACCENT, str(len(rows)), weight=700, anchor="end"))
         cy += 11
         parts.append(
-            f'<line x1="{x + pad}" y1="{cy}" x2="{x + w - pad}" y2="{cy}" stroke="{GOLD}" '
-            f'stroke-opacity="0.14" stroke-width="1" stroke-dasharray="2 3"/>'
+            f'<line x1="{x + pad}" y1="{cy}" x2="{x + w - pad}" y2="{cy}" stroke="{LINE}" '
+            f' stroke-width="1" stroke-dasharray="2 3"/>'
         )
         cy += 21
+        #: One long list tightens its rows to stay inside the panel.
+        pitch = min(26, (y + h - 16 - cy) / max(len(rows) - 1, 1)) if len(groups) == 1 else 24
         for i, row in enumerate(rows):
-            parts.append(f'<circle cx="{x + pad + 3}" cy="{cy - 4}" r="1.7" fill="{COOL}" fill-opacity="0.5"/>')
-            parts.append(text(x + pad + 13, cy, 12.5, WHITE if i == 0 else COOL, row))
-            cy += 26
+            parts.append(f'<circle cx="{x + pad + 3}" cy="{cy - 4}" r="1.7" fill="{QUIET}"/>')
+            parts.append(text(x + pad + 13, cy, 12.5, WHITE if i == 0 else SOFT, row))
+            cy = round(cy + pitch, 1)
     return "\n  ".join(parts)
 
 

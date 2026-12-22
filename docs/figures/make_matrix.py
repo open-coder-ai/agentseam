@@ -1,4 +1,4 @@
-"""Render agentseam's capability matrix: 27 agents x 12 events, graded from src/agentseam/matrix.py.
+"""Render agentseam's capability matrix: 27 agents x 13 events, graded from src/agentseam/matrix.py.
 
 Run from this directory:
 
@@ -34,7 +34,6 @@ MARGIN_L, MARGIN_R = 14, 14
 LABEL_W = 112
 TITLE_H = 46
 HEADER_H = 128
-CELL_W = (W - MARGIN_L - MARGIN_R - LABEL_W) / 12
 CELL_H = 24
 LEGEND_H = 92
 
@@ -63,6 +62,7 @@ EVENTS = [
 ]
 _actual_events = {e for row in matrix.MATRIX.values() for e in row["events"]}
 assert set(EVENTS) == _actual_events, f"EVENTS list drifted from matrix.py: {_actual_events}"
+CELL_W = (W - MARGIN_L - MARGIN_R - LABEL_W) / len(EVENTS)
 
 AGENTS = matrix.agents()  # sorted() -- the same order matrix.py itself considers canonical
 assert len(AGENTS) == 27, f"expected 27 agents, matrix.py now has {len(AGENTS)}"
@@ -96,7 +96,7 @@ GRADE_ORDER_DISPLAY = [GRADE_ENFORCED, GRADE_ENFORCEABLE, GRADE_BEST_EFFORT, GRA
 
 
 def cell_grades():
-    """{(agent, event): grade} for the full 27x12 grid, and a grade -> count tally."""
+    """{(agent, event): grade} for the full 27x13 grid, and a grade -> count tally."""
     grades = {}
     counts = {g: 0 for g in GRADE_ORDER_DISPLAY}
     for agent in AGENTS:
@@ -117,7 +117,7 @@ def render(t, name, grades, counts):
     total = sum(counts.values())
     present = [g for g in GRADE_ORDER_DISPLAY if counts[g] > 0]
     desc = (
-        "Grid of 27 coding agents by 12 lifecycle events, shaded by the enforcement grade "
+        "Grid of 27 coding agents by 13 lifecycle events, shaded by the enforcement grade "
         "agentseam can honestly claim at that surface. Of %d cells: %s. No agent is graded "
         "enforced at any event -- sixteen agents reach only best-effort at pre_tool, Cursor "
         "alone reaches enforceable there, and aider, Amp, Copilot, DeepSeek Harness, "
@@ -125,13 +125,13 @@ def render(t, name, grades, counts):
         "nothing agentseam can gate at pre_tool." % (total, "; ".join("%d %s" % (counts[g], LABEL[g]) for g in present))
     )
     svg = p.open_svg(W, H, t, "agentseam capability matrix", desc)
-    svg += p.text(MARGIN_L, 20, "What each agent can honestly do, by event", t["text"], 15, p.SANS, "600")
+    svg += p.text(MARGIN_L, 22, "WHAT EACH AGENT CAN HONESTLY DO, BY EVENT", t["gold"], 16, p.MONO, "700")
     svg += p.text(
         MARGIN_L,
-        36,
-        "27 agents × 12 events, graded from src/agentseam/matrix.py -- not one cell says “enforced”",
+        40,
+        "27 agents × 13 events, graded from src/agentseam/matrix.py -- not one cell says “enforced”",
         t["secondary"],
-        10.5,
+        12,
     )
 
     # Column headers: event names rotated upright-reading (bottom-to-top), anchored at the
@@ -140,7 +140,7 @@ def render(t, name, grades, counts):
     for i, event in enumerate(EVENTS):
         cx = GRID_X0 + i * CELL_W + CELL_W / 2
         svg += (
-            '  <text x="0" y="0" font-family="%s" font-size="9.5" fill="%s" '
+            '  <text x="0" y="0" font-family="%s" font-size="11" fill="%s" '
             'text-anchor="start" transform="translate(%g,%g) rotate(-90)">%s</text>\n'
             % (p.MONO, t["secondary"], cx + 3.5, header_baseline, p.esc(event))
         )
@@ -153,7 +153,7 @@ def render(t, name, grades, counts):
             y + CELL_H / 2 + 3.5,
             agent,
             t["text"],
-            10.5,
+            11.5,
             p.MONO,
             "400",
             anchor="end",
@@ -173,7 +173,7 @@ def render(t, name, grades, counts):
                 y + CELL_H / 2 + 3.5,
                 GLYPH[grade],
                 glyph_colour,
-                8.5,
+                10,
                 p.MONO,
                 "600",
                 anchor="middle",
@@ -184,24 +184,24 @@ def render(t, name, grades, counts):
     lx = MARGIN_L
     for g in present:
         svg += p.box(lx, legend_y - 11, 14, 14, fill_for(t, g), rx=2)
-        svg += p.text(lx + 17, legend_y, GLYPH[g], t["text"], 8.5, p.MONO, "600")
+        svg += p.text(lx + 17, legend_y, GLYPH[g], t["text"], 10, p.MONO, "600")
         label = "%s (%d)" % (LABEL[g], counts[g])
-        svg += p.text(lx + 34, legend_y, label, t["secondary"], 10.5)
-        lx += 34 + 11 * len(label) + 14
+        svg += p.text(lx + 36, legend_y, label, t["secondary"], 12)
+        lx += 36 + 7 * len(label) + 40
 
     svg += p.text(
         MARGIN_L,
         legend_y + 26,
         "“enforced” never appears above: no agent in this matrix blocks and fails closed at any event.",
         t["secondary"],
-        10,
+        12,
     )
     svg += p.text(
         MARGIN_L,
         legend_y + 44,
         "– marks no hook surface at all, not a weak grade -- it is drawn in grey, never on the ramp.",
         t["secondary"],
-        10,
+        12,
     )
 
     return svg + p.close_svg()
