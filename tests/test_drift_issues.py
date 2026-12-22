@@ -184,8 +184,14 @@ def test_a_desktop_app_is_offered_the_manual_driver():
     assert "--driver manual --event all" in body
 
 
-def test_an_agent_without_a_harness_row_gets_a_bare_prompt_template():
+def test_an_app_with_no_harness_row_gets_only_the_manual_command():
     body = drift_issues.issue_body_for_agent("vscode_copilot", [_row(agent="vscode_copilot", event="stop")])
+    assert "--event all --driver manual" in body
+    assert "{prompt}" not in body
+
+
+def test_an_agent_without_a_harness_row_gets_a_bare_prompt_template():
+    body = drift_issues.issue_body_for_agent("windsurf", [_row(agent="windsurf", event="stop")])
     assert "--driver '<your-client-command> {prompt}'" in body
     assert "--driver harness" not in body
 

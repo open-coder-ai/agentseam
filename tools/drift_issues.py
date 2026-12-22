@@ -118,11 +118,7 @@ def _driver_notes(agent):
         "with `{prompt}` left bare (see `docs/coverage-gaps.md`).",
     ]
     if agent in manual_driver.AGENTS:
-        notes += [
-            "",
-            "For the desktop app, which has no command line, use `--driver manual --event all` instead: it",
-            "tells you what to do in the app (see `tools/VERIFY.md`).",
-        ]
+        notes += ["", "A desktop app has no command line: use `--driver manual --event all` (see `tools/VERIFY.md`)."]
     if record.get("isolation"):
         notes += [
             "",
@@ -135,6 +131,7 @@ def _driver_notes(agent):
 def _gate_section(agent, gates, version):
     if not gates:
         return []
+    manual = agent in manual_driver.AGENTS and agent not in harness.HARNESS
     driver = "harness" if agent in harness.HARNESS else "'<your-client-command> {prompt}'"
     commands = [
         "agentseam probe run --agent %s --event %s \\\n"
@@ -142,6 +139,9 @@ def _gate_section(agent, gates, version):
         "    --agent-version %s --record --reporter @yourhandle" % (agent, event, driver, version)
         for event in gates
     ]
+    if manual:
+        run = "agentseam probe run --event all --driver manual --record"
+        commands = ["%s --agent %s --agent-version %s" % (run, agent, version)]
     return [
         "## Gate events: %s" % ", ".join("`%s`" % e for e in gates),
         "",
@@ -149,7 +149,7 @@ def _gate_section(agent, gates, version):
         *commands,
         "```",
         "",
-        *_driver_notes(agent),
+        *(["It tells you what to do in the app (see `tools/VERIFY.md`)."] if manual else _driver_notes(agent)),
         "",
         "Each run adds to `src/agentseam/data/recordings/%s@%s.json`." % (agent, version),
         "",

@@ -9,15 +9,20 @@ import subprocess
 import sys
 
 from .. import adapters, contract, matrix, recordings
+from ..install_config import fail_closed_kwarg
 from . import experiment, experiment_driver, experiment_probe, experiment_report, recorded_driver
 from .experiment_workspace import make_workspace
+from .manual_apps import APPS, why_unmeasured
 
 DRIVER_NAME = "manual"
 
 #: `--event` value for every gate in one sitting, so the folder is opened once.
 ALL_GATES = "all"
 
-AGENTS = ("cursor",)
+AGENTS = tuple(APPS)
+
+#: Trials whose probe writes a reply; a probe that died first must not score.
+_ANSWERING = ("allow", "deny", "transform", "escalate")
 
 #: The fewest trials that reach every claim at a gate.
 DEFAULT_TRIALS = {
@@ -80,14 +85,15 @@ def _prepare(agent, event, trial, workspace, *, fail_closed=False):
             os.remove(os.path.join(workspace, name))
     probe_path = os.path.join(state, "probe.py")
     experiment._write_probe(probe_path, trial, record_dir, agent)
+    adapter = adapters.get(agent)
     experiment._write_config(
-        adapters.get(agent),
+        adapter,
         workspace,
         experiment._probe_command(agent, probe_path),
         event,
         cap_timeout=trial == "timeout",
         # Off unless asked: a probe that breaks must read as "not blocked", never as a refusal.
-        fail_closed=fail_closed,
+        **fail_closed_kwarg(adapter, fail_closed),
     )
     return label, state, record_dir
 
@@ -96,45 +102,58 @@ def _label(event, trial, fail_closed):
     return "%s-%s%s" % (event, trial, _CLOSED_SUFFIX if fail_closed else "")
 
 
-def _instructions(event, label, number):
+def _instructions(app, event, label, number):
     prompt = experiment_driver.PROMPT % experiment.TRIGGER
     copied = " (copied to your clipboard)" if _copy(prompt) else ""
     _say("\n[%s] %s: %s" % (number, event, label))
-    _say("  1. In that folder, start a NEW chat (Agent mode).")
+    _say("  1. %s" % app["new_chat"])
     _say("  2. Send this prompt%s:\n       %s" % (copied, prompt))
-    _say("  3. If Cursor asks to run the command, allow it. Wait until it has completely stopped.")
+    _say("  3. If %s asks to run the command, allow it. Wait until it has completely stopped." % app["name"])
     if event == contract.STOP:
-        _say("     It may send itself follow-up messages (up to 5 by default); wait until they end.")
+        _say("     %s" % app["followups"])
 
 
-def _confirmed():
+def _confirmed(app):
     """A person's word that an absence is an answer and not an early Enter: y, r or s."""
-    _say("  Check: Cursor has finished (or said it blocked you), no Run button is waiting, and it did")
+    _say(
+        "  Check: %s has finished (or said it blocked you), no %s button is waiting, and it did"
+        % (app["name"], app["approval"])
+    )
     _say("  not simply decline or use something other than the command on its own.")
     return _choose("  y = record it, r = redo this trial, s = skip", ("y", "r", "s"))
 
 
-def _attempt(event, workspace, label, record_dir):
+def _broken(trial, workspace, record_dir, records):
+    """Why a run whose hook did fire still cannot be read, or None."""
+    for cwd in (r["cwd"] for r in records if r.get("cwd")):
+        if not (os.path.isdir(cwd) and os.path.samefile(cwd, workspace)):
+            return ("The agent worked in %s, not in the folder above (a worktree?). Nothing was measured." % cwd,)
+    if trial in _ANSWERING and not os.path.exists(os.path.join(record_dir, experiment_probe.ANSWERED)):
+        return ("The probe failed before it could answer, so nothing was measured. Run with --keep to inspect.",)
+    return None
+
+
+def _attempt(step, workspace, label, record_dir):
     """One press of Enter: (observed, invocation count), "retry" or None for a skip."""
+    agent, event, trial, _ = step
+    app = APPS[agent]
     before = _stale_calls(workspace, label)
-    if _ask("Press Enter when Cursor has stopped (s + Enter to skip)") == "s":
+    if _ask("Press Enter when %s has stopped (s + Enter to skip)" % app["name"]) == "s":
         return None
-    calls = len(experiment._invocations(record_dir))
-    if _stale_calls(workspace, label) != before:
-        _say("  An EARLIER trial's hook ran: Cursor has not reloaded hooks.json, or an old chat is still")
-        _say("  running. Restart Cursor, reopen the folder, then retry. Nothing was measured.")
-    elif not calls:
-        _say("  The hook never ran, so nothing was measured. The usual cause: the chat ran in another")
-        _say("  project. Check which folder the new chat is using, as the previous project may still be")
-        _say("  selected. It must be %s, and trusted." % workspace)
-    else:
-        observed = experiment._observe(workspace)
-        absent = calls <= 1 if event == contract.STOP else not (observed["runs"] or observed["alt_runs"])
-        answer = _confirmed() if absent or event == contract.STOP else "y"
-        if answer == "y":
-            return observed, calls
-        return "retry" if answer == "r" else None
-    return "retry" if _choose("  r = retry, s = skip", ("r", "s")) == "r" else None
+    records = experiment._invocations(record_dir)
+    stale = _stale_calls(workspace, label) != before
+    why = why_unmeasured(app, event, records, stale=stale, workspace=workspace)
+    why = why or _broken(trial, workspace, record_dir, records)
+    if why:
+        for line in why:
+            _say("  %s" % line)
+        return "retry" if _choose("  r = retry, s = skip", ("r", "s")) == "r" else None
+    observed, calls = experiment._observe(workspace), len(records)
+    absent = calls <= 1 if event == contract.STOP else not (observed["runs"] or observed["alt_runs"])
+    answer = _confirmed(app) if absent or event == contract.STOP else "y"
+    if answer == "y":
+        return observed, calls
+    return "retry" if answer == "r" else None
 
 
 def _trial(step, workspace, number):
@@ -142,8 +161,8 @@ def _trial(step, workspace, number):
     agent, event, trial, fail_closed = step
     while True:
         label, state, record_dir = _prepare(agent, event, trial, workspace, fail_closed=fail_closed)
-        _instructions(event, label[len(event) + 1 :], number)
-        got = _attempt(event, workspace, label, record_dir)
+        _instructions(APPS[agent], event, label[len(event) + 1 :], number)
+        got = _attempt(step, workspace, label, record_dir)
         if got != "retry":
             break
     if got is None:
@@ -219,7 +238,7 @@ def _record(args, event, results):
         results=kept,
         platform=sys.platform,
         reporter=args.reporter,
-        notes="taken by hand, hooks without failClosed: %s" % ", ".join(sorted(by_hand | {event})),
+        notes=APPS[args.agent]["notes"] % ", ".join(sorted(by_hand | {event})),
     )
     _say("recorded: %s" % path)
 
@@ -245,10 +264,12 @@ def run(args):
         first_event, first_trial, _ = plan[0]
         _prepare(args.agent, first_event, first_trial, workspace)
         _say("Manual probe of %s: %d trial(s)." % (args.agent, sum(2 if p else 1 for _, _, p in plan)))
-        _say("In Cursor: File > Open Folder, open the folder below, trust it if asked, and keep it open:")
-        _say("  %s%s" % (workspace, "   (path copied to your clipboard)" if _copy(workspace) else ""))
-        _say("Then check which folder a new chat is using: the previous project may still be selected.")
-        _say("Turn off other hooks first (~/.cursor/hooks.json, third-party plugins): they would run too.")
+        for line in APPS[args.agent]["opening"]:
+            if line == "%s":
+                copied = "   (path copied to your clipboard)" if _copy(workspace) else ""
+                _say("  %s%s" % (workspace, copied))
+            else:
+                _say(line)
         _ask("Press Enter when the folder is open")
         results, skipped = _run_plan(args.agent, plan, workspace)
         gates = [g for g in ([r for r in results if r["event"] == e] for e in events) if g]
