@@ -5,10 +5,9 @@ off vendor-docs. This is the concrete thing it buys: with two agents recorded at
 gate, every trial becomes a comparison, and `conformance.classify` says whether a difference
 is a true vendor property or this layer leaking a dialect.
 
-Deliberately honest about the current state rather than impressive. One agent is recorded, so
-every comparison here reports `undecidable` -- one vendor cannot differ from anything. That
-reads as an empty result and is the correct one; the moment a second recording lands the same
-command starts answering. Nothing is fabricated to fill the table in the meantime.
+Deliberately honest about what is witnessed. With fewer than two agents recorded at a gate, a
+comparison there reports `undecidable` -- one vendor cannot differ from anything. That reads as
+an empty result and is the correct one. Nothing is fabricated to fill the table.
 
 Replay, not launch: `recorded_driver.run_trial` runs each recorded trial back through the real
 classifier without starting a process, so this is free to run in CI and measures exactly what

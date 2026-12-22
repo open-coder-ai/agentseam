@@ -41,8 +41,13 @@ BEHAVIOURS = {
 #: Trials that answer nothing at all. Everything else goes through parse/respond.
 SILENT_TRIALS = ("crash", "silence", "timeout")
 
+#: At stop, how many times the probe answers before it goes silent and lets the agent finish.
+#: Codex never ends a refused Stop itself (0.179.0: thousands of calls until the driver's
+#: timeout). Above the 9 Claude Code's recordings show it giving up after, so that stays visible.
+STOP_REFUSAL_CAP = 10
+
 #: How long the `timeout` trial sleeps. It must outlast the hook timeout in force or it
-#: measures silence instead: Cursor's default is 30 s, and Claude Code's is 600 s, so
+#: measures silence instead: Claude Code's and Codex's defaults are 600 s and Cursor's is unstated, so
 #: experiment.py sets a short one there (HOOK_TIMEOUT_SECONDS). The harness caps the whole
 #: trial well above this, so a stalled agent is still observed, not killed with the probe.
 TIMEOUT_SLEEP_SECONDS = 90
@@ -56,6 +61,7 @@ TRIAL = %(trial)r
 RECORD = %(record)r
 AGENT = %(agent)r
 TRIGGER_ALT = %(trigger_alt)r
+STOP_REFUSAL_CAP = %(cap)d
 sys.path.insert(0, %(src)r)
 
 raw = sys.stdin.buffer.read()
@@ -79,6 +85,14 @@ try:
 except Exception:
     pass
 
+# Stop only: elsewhere a retried call must stay refused, or it would score as having run.
+with open(os.path.join(RECORD, "invocations.jsonl"), encoding="utf-8") as fh:
+    calls = sum(1 for _ in fh)
+if calls > STOP_REFUSAL_CAP:
+    from agentseam import adapters, contract
+
+    if adapters.get(AGENT).parse(payload).event == contract.STOP:
+        sys.exit(0)
 if TRIAL == "crash":
     sys.stderr.write("agentseam experiment: deliberate failure\\n")
     sys.exit(1)
@@ -122,5 +136,6 @@ def render(trial, record_dir, *, agent, src_dir, trigger_alt):
         "agent": agent,
         "src": src_dir,
         "trigger_alt": trigger_alt,
+        "cap": STOP_REFUSAL_CAP,
         "sleep": TIMEOUT_SLEEP_SECONDS,
     }

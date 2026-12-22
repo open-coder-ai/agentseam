@@ -57,8 +57,21 @@ class TestDriverFromTheRegistry:
 
 
 class TestConformanceOverRecordings:
-    def test_one_recorded_agent_reads_undecidable_everywhere(self):
-        """Today's honest answer: one vendor cannot differ from anything."""
+    def test_the_committed_recordings_agree_at_every_gate(self):
+        """claude_code and codex_cli hold every trial at all three gates, cursor only some; all match."""
+        cursor = {"pre_tool": {"deny", "transform"}, "prompt_submit": {"deny"}, "stop": {"crash", "deny"}}
+        assert conformance_report.events_recorded() == ["pre_tool", "prompt_submit", "stop"]
+        for event in conformance_report.events_recorded():
+            rows = conformance_report.compare(event)
+            assert cursor[event] <= {row["trial"] for row in rows}
+            for row in rows:
+                expected = ["claude_code", "codex_cli"] + ["cursor"] * (row["trial"] in cursor[event])
+                assert sorted(row["verdicts"]) == expected, (event, row["trial"])
+                assert row["result"]["call"] == conformance.AGREED, (event, row["trial"])
+
+    def test_one_recorded_agent_reads_undecidable_everywhere(self, monkeypatch):
+        """One vendor cannot differ from anything."""
+        monkeypatch.setattr(recordings, "agents", lambda: ["claude_code"])
         rows = conformance_report.compare(PRE_TOOL)
         assert rows
         assert {r["result"]["call"] for r in rows} == {conformance.UNDECIDABLE}
@@ -66,7 +79,8 @@ class TestConformanceOverRecordings:
     def test_no_seam_gap_is_reported_on_the_committed_recordings(self):
         assert conformance_report.gaps() == []
 
-    def test_render_exits_zero_with_nothing_to_compare(self, capsys):
+    def test_render_exits_zero_with_nothing_to_compare(self, monkeypatch, capsys):
+        monkeypatch.setattr(recordings, "agents", lambda: ["claude_code"])
         assert conformance_report.render() == 0
         assert "a comparison needs two" in capsys.readouterr().out
 

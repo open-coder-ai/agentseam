@@ -157,9 +157,9 @@ to a silent pass-through.
 |---|---|---|---|
 | Claude Code | block + rewrite | `.claude/settings.json` | live-run · 2026-12-21 |
 | VS Code Copilot | block + rewrite | `.github/hooks/*.json` | live-run-partial · 2026-08-28 |
-| Cursor | block + rewrite (all tools, fail-open by default); `stop` returns a follow-up message | `.cursor/hooks.json` | live-run-partial · 2026-09-23 |
+| Cursor | block + rewrite (all tools, fail-open by default); `stop` returns a follow-up message | `.cursor/hooks.json` | live-run-partial · 2026-12-21 |
 | Gemini CLI | block + rewrite (fail-open); Google is sunsetting it for consumer tiers in favor of Antigravity CLI | `.gemini/settings.json` | vendor-source · 2026-08-28 |
-| OpenAI Codex CLI | block + rewrite (fail-open) | `.codex/hooks.json` | live-run-partial · 2026-08-28 |
+| OpenAI Codex CLI | block + rewrite (fail-open) | `.codex/hooks.json` | live-run · 2026-12-21 |
 | Windsurf | block via exit code only; no file-write event | `.devin/hooks.json` | third-party-install · 2026-08-26 |
 | Devin | block + rewrite (fail-open) | `.devin/hooks.v1.json` | vendor-docs · 2026-08-26 |
 | Grok CLI (xAI Grok Build) | block on PreToolUse only (fail-open); the row predates Grok Build 1.0.13 and needs a live run | `.grok/hooks/agentseam.json` | vendor-docs · 2026-08-26 |
@@ -243,7 +243,7 @@ recorded model or the reason there is none; a test pins that the two sets add up
 
 #### Verify a claim against your own agent
 
-Claude Code's row rests on a full live run; Codex CLI, Cursor and VS Code Copilot each on a partial one. If
+The Claude Code and Codex CLI rows rest on a full live run; Cursor and VS Code Copilot each on a partial one. If
 you have another of these agents installed, an hour turns its row from "the vendor says so" into evidence:
 
 ```bash

@@ -37,8 +37,8 @@
   },
   "copilot": {
     "kind": "github_releases",
-    "id": "microsoft/vscode-copilot-release",
-    "note": "Release notes repo for the extension; the extension itself is marketplace-only."
+    "id": "microsoft/vscode",
+    "note": "The only build this row pins is a VS Code one (Agent Plugins 1.0); Copilot CLI has none pinned and is not tracked here. The former source, microsoft/vscode-copilot-release, returned an HTTP error on 2026-12-22."
   },
   "cursor": {
     "kind": null,
@@ -118,7 +118,8 @@
   },
   "vscode_copilot": {
     "kind": "github_releases",
-    "id": "microsoft/vscode-copilot-release"
+    "id": "microsoft/vscode",
+    "note": "Hooks live in VS Code itself and the row's version is a VS Code build. The former source, microsoft/vscode-copilot-release, returned an HTTP error on 2026-12-22."
   },
   "windsurf": {
     "kind": null,

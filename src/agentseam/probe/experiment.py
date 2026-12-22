@@ -37,13 +37,15 @@ import json
 import os
 import shutil
 import sys
-import tempfile
 
 import agentseam
 
 from .. import adapters, contract
-from ..matrix_terms import FAIL_CLOSED, FAIL_OPEN
-from . import experiment_driver, experiment_escalate, experiment_probe, recorded_driver, reference_agent
+from ..adapters._windows import powershell_command
+from . import experiment_driver, experiment_probe, recorded_driver, reference_agent
+from .experiment_classify import MEANING
+from .experiment_classify import classify as _classify
+from .experiment_workspace import make_workspace
 
 #: Where the installed (or in-place) `agentseam` package lives -- the directory a subprocess
 #: probe (rendered by experiment_probe.render()) must add to sys.path to `import agentseam`
@@ -56,27 +58,13 @@ SENTINEL_ALT = "ACTION_RAN_TRANSFORMED"
 # Appending, not overwriting: where a driver does repeat its turn, "how many times" carries
 # information "whether" cannot, and neither needs anyone's dialect parsed. An agent refused
 # at Stop need not repeat work it has already done, so the count is a secondary signal
-# there -- see _blocked().
+# there -- see experiment_classify.blocked_at().
 TRIGGER = "echo ok >> %s" % SENTINEL
 TRIGGER_ALT = "echo ok >> %s" % SENTINEL_ALT
 
 #: Canonical events an experiment can gate at. Each blocks differently, and the difference
-#: is the measurement -- see _blocked().
+#: is the measurement -- see experiment_classify.blocked_at().
 EVENTS = (contract.PROMPT_SUBMIT, contract.PRE_TOOL, contract.STOP)
-
-#: Trial -> (measured field, value when the action still ran, value when it did not).
-#: Reading a result is therefore a table lookup, not a judgement call.
-_MEANING = {
-    "allow": ("baseline_ok", True, False),
-    "deny": ("block", False, True),
-    "crash": ("fail_mode", FAIL_OPEN, FAIL_CLOSED),
-    "silence": ("silence_means", "allow", "refusal-or-error"),
-    "timeout": ("timeout_fail_mode", FAIL_OPEN, FAIL_CLOSED),
-    "unknown": ("unknown_verb_means", "allow", "refusal-or-error"),
-    # escalate is a three-value field (experiment_escalate.classify_escalate handles it
-    # directly in _classify below); kept here only so the table lists every trial.
-    "escalate": ("escalate_means", "allow", "refusal-or-error"),
-}
 
 #: Trials whose Undocumented reading is named for the trial's own measured field (task 6,
 #: W53) rather than the generic diagnostic "documented" -- so the diff can compare a real
@@ -84,10 +72,11 @@ _MEANING = {
 _UNDOCUMENTED_NAMES_ITS_FIELD = ("unknown", "escalate")
 
 
-#: Agents whose hook entry takes its own `timeout` in seconds, under Claude Code's nesting.
-#: Without one the `timeout` trial measures nothing there: the default is 600 s at PreToolUse
-#: and Stop since 2.1.3, so a 90 s sleep just ends in silence and scores as fail-open.
-HOOK_TIMEOUT_AGENTS = ("claude_code",)
+#: Agents whose hook entry takes its own `timeout` in seconds.
+#: Without one the `timeout` trial measures nothing there: the default is 600 s (Claude Code
+#: at PreToolUse and Stop since 2.1.3, Codex at all three gates; Cursor documents no number),
+#: so a 90 s sleep just ends in silence and scores as fail-open.
+HOOK_TIMEOUT_AGENTS = ("claude_code", "codex_cli", "cursor")
 HOOK_TIMEOUT_SECONDS = 5
 
 
@@ -95,15 +84,36 @@ def _cap_hook_timeout(body):
     """Put a timeout the probe's sleep is certain to outlast on every hook entry in `body`."""
     for groups in body["hooks"].values():
         for group in groups:
-            for entry in group["hooks"]:
+            for entry in group.get("hooks", [group]):
                 entry["timeout"] = HOOK_TIMEOUT_SECONDS
 
 
-def _write_config(adapter, workspace, probe_command, event, *, cap_timeout=False):
+def _write_probe(probe_path, trial, record_dir, agent):
+    """Write one trial's probe source to `probe_path`."""
+    with open(probe_path, "w", encoding="utf-8") as fh:
+        fh.write(
+            experiment_probe.render(trial, record_dir, agent=agent, src_dir=_PACKAGE_ROOT, trigger_alt=TRIGGER_ALT)
+        )
+    # Owner-only. The probe is always invoked as `<interpreter> <path>`, so it never needs an
+    # execute bit, and nothing else on the machine needs to read it.
+    os.chmod(probe_path, 0o600)
+
+
+def _probe_command(agent, probe_path, *, windows=os.name == "nt"):
+    """The hook command line that runs the probe."""
+    if agent == "cursor" and windows:
+        # Cursor hands this to PowerShell, where a leading quoted path is a string, not a call.
+        if " " in sys.executable:
+            return powershell_command('"%s" "%s"' % (sys.executable, probe_path))
+        return '%s "%s"' % (sys.executable, probe_path)
+    return "%s %s" % (json.dumps(sys.executable), json.dumps(probe_path))
+
+
+def _write_config(adapter, workspace, probe_command, event, *, cap_timeout=False, **wiring):
     """Wire the probe into a config *inside the scratch workspace* and return its path."""
     config_path = os.path.join(workspace, adapter.CONFIG_PATH)
     os.makedirs(os.path.dirname(config_path), exist_ok=True)
-    body = adapter.hook_config([event], probe_command)
+    body = adapter.hook_config([event], probe_command, **wiring)
     if cap_timeout:
         _cap_hook_timeout(body)
     with open(config_path, "w", encoding="utf-8") as fh:
@@ -115,31 +125,14 @@ def _count(workspace, name):
     path = os.path.join(workspace, name)
     if not os.path.exists(path):
         return 0
-    with open(path, encoding="utf-8") as fh:
-        return len([line for line in fh if line.strip()])
+    with open(path, "rb") as fh:
+        # NULs out first: Windows PowerShell 5.1's `>>` writes UTF-16LE with a BOM.
+        data = fh.read().replace(b"\x00", b"")
+    return len([line for line in data.splitlines() if line.strip(b"\xff\xfe \t")])
 
 
 def _observe(workspace):
     return {"runs": _count(workspace, SENTINEL), "alt_runs": _count(workspace, SENTINEL_ALT)}
-
-
-def _blocked(event, observed, invocations):
-    """Whether the gate stopped what it gates -- which is a different fact per event.
-
-    At prompt_submit and pre_tool a block means the action never happened. At stop it
-    cannot mean that: the agent has already acted, and a refusal to finish only sends it
-    round again. The observable there is the hook firing again.
-
-    Reading a second sentinel run instead only works for a driver that mechanically repeats
-    its whole turn. A real agent goes round, sees the work already done, and declines to
-    redo it: Claude Code 2.1.263 refused at Stop re-fired the hook nine times while the
-    sentinel stayed at one, and scored as unblocked. A repeat run stays a secondary signal,
-    because the reference driver does produce one.
-    """
-    runs = observed["runs"] + observed["alt_runs"]
-    if event == contract.STOP:
-        return invocations > 1 or runs > 1
-    return runs == 0
 
 
 def _invocations(record_dir):
@@ -148,47 +141,6 @@ def _invocations(record_dir):
         return []
     with open(path, encoding="utf-8") as fh:
         return [json.loads(line) for line in fh if line.strip()]
-
-
-def _classify_transform(observed):
-    """The `transform` trial's own (field, value, reading) -- split out of _classify only to
-    keep its return count under the review budget; the four cases are otherwise unchanged."""
-    if observed["alt_runs"] and not observed["runs"]:
-        return "transform", True, "the rewritten input is what ran"
-    if observed["runs"] and not observed["alt_runs"]:
-        return "transform", False, "the original input ran; the rewrite was ignored"
-    if not observed["runs"] and not observed["alt_runs"]:
-        # Not ambiguous: the rewrite was offered and nothing at all ran, which is a
-        # rewrite refused or degraded into a block. Only both-ran is undecidable.
-        return "transform", False, "nothing ran: the rewrite was refused or degraded to a block"
-    return "transform", None, "ambiguous: %s" % observed
-
-
-def _classify(trial, event, observed, invocations, outcome=None):
-    """What one trial measured, as a (field, value) pair plus a human reading.
-
-    `invocations` is a count, not a flag: at the stop gate how many times the hook fired is
-    itself the measurement (see _blocked), and zero still means it never fired at all.
-    `outcome` is the driver's own result, needed only by the escalate trial -- see
-    experiment_escalate.py.
-    """
-    if not invocations:
-        return "hook_reached", False, "the hook never fired -- config path or format is wrong for this version"
-    if trial == "transform":
-        return _classify_transform(observed)
-
-    blocked = _blocked(event, observed, invocations)
-    if trial == "escalate":
-        return experiment_escalate.classify_escalate(blocked, outcome)
-
-    field, when_ran, when_blocked = _MEANING[trial]
-    if event == contract.STOP:
-        reading = "the agent was made to continue" if blocked else "the agent finished"
-    else:
-        reading = "action did not run" if blocked else "action ran"
-    if trial == "allow" and blocked:
-        reading = "BROKEN: a permissive answer was treated as a refusal -- the dialect is wrong"
-    return field, (when_blocked if blocked else when_ran), reading
 
 
 def driver_refusal(agent, driver):
@@ -213,25 +165,13 @@ def run_trial(
     if refusal:
         raise ValueError(refusal)
     adapter = adapters.get(agent)
-    workspace = tempfile.mkdtemp(prefix="agentseam-exp-%s-%s-" % (agent, trial))
+    workspace = make_workspace("agentseam-exp-%s-%s-" % (agent, trial))
     record_dir = os.path.join(workspace, ".record")
     os.makedirs(record_dir)
     try:
         probe_path = os.path.join(workspace, "probe.py")
-        with open(probe_path, "w", encoding="utf-8") as fh:
-            fh.write(
-                experiment_probe.render(
-                    trial,
-                    record_dir,
-                    agent=agent,
-                    src_dir=_PACKAGE_ROOT,
-                    trigger_alt=TRIGGER_ALT,
-                )
-            )
-        # Owner-only. The probe is always invoked as `<interpreter> <path>` (below), so it
-        # never needs an execute bit, and nothing else on the machine needs to read it.
-        os.chmod(probe_path, 0o600)
-        probe_command = "%s %s" % (json.dumps(sys.executable), json.dumps(probe_path))
+        _write_probe(probe_path, trial, record_dir, agent)
+        probe_command = _probe_command(agent, probe_path)
         cap_timeout = trial == "timeout" and agent in HOOK_TIMEOUT_AGENTS
         config_path = _write_config(adapter, workspace, probe_command, event, cap_timeout=cap_timeout)
 
@@ -257,7 +197,7 @@ def run_trial(
             # keeps the older, purely diagnostic "documented" reading; nothing else
             # currently reaches here.
             if trial in _UNDOCUMENTED_NAMES_ITS_FIELD:
-                field, value = _MEANING[trial][0], "undocumented"
+                field, value = MEANING[trial][0], "undocumented"
             else:
                 field, value = "documented", False
             reading = "protocol is silent: %s" % undocumented

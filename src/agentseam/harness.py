@@ -84,6 +84,11 @@ def argv(agent, prompt, *, model=None, hooked=False):
     template = record.get(key)
     if template is None:
         raise NoHarnessError("no %r recorded for %r: %s" % (key, agent, record.get("hooked_note") or "not established"))
+    return _fill(record, template, prompt, model, agent)
+
+
+def _fill(record, template, prompt, model, agent):
+    """`template` with the prompt, and the model flag when asked for, in place."""
     line = [part.replace(PROMPT_PLACEHOLDER, prompt) for part in template]
     if model is not None:
         line = _with_model(record, line, model, agent)
@@ -150,7 +155,11 @@ def driver_command(agent, *, model=None, hooked=False):
     purpose: `drive_real` substitutes an already-quoted JSON string for it.
     """
     slot = "\x00agentseam-prompt\x00"
-    parts = argv(agent, slot, model=model, hooked=hooked)
+    record = row(agent)
+    if not hooked and "probe_argv" in record:
+        parts = _fill(record, record["probe_argv"], slot, model, agent)
+    else:
+        parts = argv(agent, slot, model=model, hooked=hooked)
     rendered = [DRIVER_PROMPT_SLOT if part == slot else _quote_one(part) for part in parts]
     if any(slot in part for part in rendered):
         raise NoHarnessError(

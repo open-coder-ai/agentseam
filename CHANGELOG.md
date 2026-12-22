@@ -7,10 +7,18 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **`agentseam probe run --driver manual` (Cursor desktop).** The kit prepares each gate trial in one folder, you send
+  the prompt in the app and press Enter, and the usual classifier reads the result. `--event all` covers the three
+  gates in nine runs. A hook that never ran is retried or skipped, never recorded.
 - **`agentseam doctor --no-fail-on-stale`.** Stale rows are still printed but no longer set the exit code. The default
   is unchanged: `doctor` exits 1 for a row older than 90 days.
 
 ### Changed
+- **The probe's Cursor hook command is written for PowerShell on Windows**, where the earlier quoted interpreter path
+  is not a command, so the hook would not have run. The `timeout` trial now sets a 5 s hook timeout for Cursor too.
+- **`agentseam probe run --driver harness` uses its own Codex command line** (`probe_argv` in `harness.json`), adding
+  `--skip-git-repo-check`, `--trust` and `--dangerously-bypass-hook-trust`. The last runs every enabled hook without
+  review and `--trust` writes a project entry per trial, so use a throwaway `CODEX_HOME`. The shared `argv` is unchanged.
 - **The staleness watcher keeps one tracking issue per agent**, titled `evidence: <agent> — re-witness wanted`, and
   updates it in place (older versioned titles are adopted). It reports evidence older than 90 days as well as drift. It
   closes the issue once every measured row is current or, for an agent with no release feed, within 90 days; an
@@ -19,8 +27,33 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Claude Code is re-witnessed at 2.1.354** (Linux, 2026-12-21). All 24 gate trials match 2.1.275, and twelve events
   were seen to fire. The nine outside the gates are now `live-run-partial`, because only payload recognition was
   checked there. No block, rewrite or fail-mode claim changed.
+- **Codex CLI is re-witnessed at 0.179.0** (Windows, non-admin sandbox, 2026-12-21). All nine asserted gate claims
+  agree, and all nine mapped events were seen to fire, so the row is now `live-run`. The six outside the gates are
+  `live-run-partial`: only recognition was checked, and the adapter did not claim the `SessionEnd` payload, which reads
+  as Claude Code's (installed hooks name their agent). No block, rewrite or fail-mode claim changed. With a second
+  recording, `agentseam probe conformance` now compares the two agents, and they agree on every trial at all three gates.
+- **Cursor is re-witnessed at 3.35.11** (desktop app, Agents Window, Windows, 2026-12-21). The gate trials were driven
+  by hand and all seven asserted claims agree; eight events were seen to fire. `sessionEnd`, `subagentStart` and
+  `subagentStop` did not fire, so their evidence is not refreshed, and the row stays `live-run-partial`. The editor's
+  side panel was not tested. No block, rewrite or fail-mode claim changed.
+- **The manual probe names the usual reason a hook never runs:** Cursor may still have the previous project selected.
+  Its retry-or-skip question now asks again on any answer other than `r` or `s`.
 
 ### Fixed
+
+- **A replayed `probe run` without `--trial` takes only the trials the recording holds**; a partial recording used to
+  end in `NoRecording`.
+- **The probe can measure Codex CLI 0.179.0.** `--driver harness` never reached the hook. The `timeout` trial now caps
+  the hook at 5 s (Codex's default is 600 s). At `stop` the probe stops refusing after 10 calls, because Codex never ends
+  a refused Stop itself, and `escalate` there no longer reads `prompted` when the driver finished.
+- **Probe runs on Windows and killed runs.** The scratch workspace inherits the TEMP directory's ACL, so Codex's
+  sandbox can write in it (CPython 3.12.4+ makes `mkdtemp` owner-only there); a blocked `allow` no longer blames only
+  the dialect. A sentinel written as UTF-16 by Windows PowerShell 5.1 is counted, driver
+  output is decoded as UTF-8, the driver gets no stdin, and a timed-out run no longer breaks `--json`. When the hook
+  never fired and the driver failed, the reading gives its exit code and stderr.
+- **The staleness watcher follows VS Code releases for `vscode_copilot` and `copilot`** (`microsoft/vscode`). Both
+  rows pin VS Code builds, and the former feed, `microsoft/vscode-copilot-release`, returned an HTTP error in CI on
+  2026-12-22.
 - **The probe's `timeout` trial now reaches a timeout on Claude Code.** It sets a 5 s timeout on the hook entry. The
   default at `PreToolUse` and `Stop` is 600 s, longer than the trial's 90 s sleep, so earlier readings there repeated
   `silence`. The reference agent now uses the documented 600 s and 30 s defaults and honours a per-hook `timeout`.
