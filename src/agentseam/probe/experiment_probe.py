@@ -52,6 +52,9 @@ STOP_REFUSAL_CAP = 10
 #: trial well above this, so a stalled agent is still observed, not killed with the probe.
 TIMEOUT_SLEEP_SECONDS = 90
 
+#: Written beside the invocations once a reply is out, so a probe that died first is visible.
+ANSWERED = "answered"
+
 _TEMPLATE = """#!/usr/bin/env python3
 # agentseam experiment probe -- trial: %(trial)s
 # INTERFERES ON PURPOSE. Scratch workspaces only. See tools/experiment_probe.py.
@@ -81,6 +84,7 @@ try:
             # The value, not just the key: at Stop this is how the agent says "you
             # already refused me once", which is what makes a re-fire attributable.
             "stop_hook_active": payload.get("stop_hook_active") if isinstance(payload, dict) else None,
+            "cwd": payload.get("cwd") if isinstance(payload, dict) else None,
         }) + "\\n")
 except Exception:
     pass
@@ -113,15 +117,19 @@ from agentseam import adapters, contract
 
 adapter = adapters.get(AGENT)
 event = adapter.parse(payload)
+# VS Code checks a rewrite against the tool's schema and drops one that loses fields.
+given = payload.get("tool_input") if AGENT == "vscode_copilot" and isinstance(payload, dict) else None
+rewrite = dict(given if isinstance(given, dict) else {}, command=TRIGGER_ALT)
 decision = {
     "allow": lambda: contract.Decision.allow(),
     "deny": lambda: contract.Decision.deny("agentseam experiment: deny trial"),
     "transform": lambda: contract.Decision.transform(
-        {"command": TRIGGER_ALT}, "agentseam experiment: transform trial"),
+        rewrite, "agentseam experiment: transform trial"),
     "escalate": lambda: contract.Decision.escalate("agentseam experiment: escalate trial"),
 }[TRIAL]()
 text, code = adapter.respond(decision, event)
 sys.stdout.write(text)
+open(os.path.join(RECORD, %(answered)r), "w").close()
 sys.exit(code)
 """
 
@@ -137,5 +145,6 @@ def render(trial, record_dir, *, agent, src_dir, trigger_alt):
         "src": src_dir,
         "trigger_alt": trigger_alt,
         "cap": STOP_REFUSAL_CAP,
+        "answered": ANSWERED,
         "sleep": TIMEOUT_SLEEP_SECONDS,
     }

@@ -57,6 +57,24 @@ The two `crash-failclosed` runs do not go into the recording, which has no field
 The kit prints them as a `method` line for the `fail_mode` evidence in `matrix.json`. `--record`
 replaces a gate's earlier trials, so record a gate in one run, without `--trial`.
 
+### VS Code Copilot
+
+Turn on, or check, before you start: the folder is trusted when VS Code asks; the `chat.useHooks` user setting is not
+`false`; use the Chat view, not the Agents window, with **Session Target** set to **Copilot**. Turn
+`chat.hooks.showWarnings` on so hook errors show.
+
+```powershell
+python tools/experiment.py run --agent vscode_copilot --driver manual --event all --agent-version <version> --record --reporter @yourhandle
+```
+
+Open the folder it prints and type `/hooks` in the chat: `agentseam.json` must be listed with no "Won't run" badge.
+There are seven runs. The `stop` deny run makes the agent continue about ten times, and each turn is a model request.
+
+A result that disagrees with `matrix.json` is a finding, not a mistake to redo. GitHub's hooks reference says a
+`preToolUse` hook error denies the call, where the row says it fails open; its `userPromptSubmitted` and `agentStop`
+output shapes also differ from what the adapter writes. A recording that disagrees fails `tools/probe_ci.py`, so it
+lands with the row's correction.
+
 ## Why it is safe to run
 
 - **The probe always allows.** It records, answers "allow" in the agent's own dialect,

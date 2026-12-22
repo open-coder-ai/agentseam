@@ -10,6 +10,10 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **`agentseam probe run --driver manual` (Cursor desktop).** The kit prepares each gate trial in one folder, you send
   the prompt in the app and press Enter, and the usual classifier reads the result. `--event all` covers the three
   gates in nine runs. A hook that never ran is retried or skipped, never recorded.
+- **`--driver manual` covers `vscode_copilot`** (VS Code's Chat view, Copilot session target) in seven runs. A run is
+  not read when the agent worked in another folder, the probe died before answering, or `Stop` fired twice without
+  saying it was continued. On Windows its probe command is written for PowerShell, and the `transform` trial keeps the
+  tool's other input fields.
 - **`agentseam doctor --no-fail-on-stale`.** Stale rows are still printed but no longer set the exit code. The default
   is unchanged: `doctor` exits 1 for a row older than 90 days.
 

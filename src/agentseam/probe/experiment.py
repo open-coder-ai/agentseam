@@ -101,8 +101,8 @@ def _write_probe(probe_path, trial, record_dir, agent):
 
 def _probe_command(agent, probe_path, *, windows=os.name == "nt"):
     """The hook command line that runs the probe."""
-    if agent == "cursor" and windows:
-        # Cursor hands this to PowerShell, where a leading quoted path is a string, not a call.
+    if agent in ("cursor", "vscode_copilot") and windows:
+        # Both hand this to PowerShell, where a leading quoted path is a string, not a call.
         if " " in sys.executable:
             return powershell_command('"%s" "%s"' % (sys.executable, probe_path))
         return '%s "%s"' % (sys.executable, probe_path)
