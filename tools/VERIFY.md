@@ -30,6 +30,12 @@ python3 tools/capture.py uninstall --agent cursor  # remove the probe
 
 Paste the report back. Repeat for whichever other agents you have.
 
+### Codex
+
+Start it with `codex --no-daemon`: without that flag `/quit` only disconnects from a background
+server, and `SessionEnd` is not captured. Trust the folder, then trust the new hooks ("Trust all
+and continue", or `/hooks`). Ask it to run a command, type `/compact`, then `/quit`.
+
 ## Why it is safe to run
 
 - **The probe always allows.** It records, answers "allow" in the agent's own dialect,
