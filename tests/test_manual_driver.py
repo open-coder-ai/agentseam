@@ -143,6 +143,23 @@ def test_a_hook_that_never_ran_is_retried_or_skipped_and_never_recorded(kit, cap
     assert not kit.frozen.exists()
 
 
+def test_the_wrong_project_is_named_when_the_folder_opens_and_when_no_hook_ran(kit, capsys):
+    kit("--trial", "deny", moves=[lambda _agent: None], answers=["s"])
+    err = capsys.readouterr().err
+    opening, after = err.split("The hook never ran")
+    assert "Then check which folder a new chat is using: the previous project may still be selected" in opening
+    assert "the chat ran in another" in after
+    assert "Check which folder the new chat is using" in after
+    assert "previous project may still be" in after
+
+
+def test_retry_or_skip_asks_again_on_any_other_answer(kit):
+    code, person = kit("--trial", "deny", moves=[lambda _agent: None], answers=["yes", "", "y", "s"])
+    assert code == 1
+    assert sum("r = retry, s = skip" in p for p in person.asked) == 4
+    assert sum("Cursor has stopped" in p for p in person.asked) == 1
+
+
 def test_enter_before_the_command_ran_is_not_recorded_without_the_persons_word(kit, capsys):
     """The hook fired and nothing ran yet: that looks like a block until it is confirmed."""
 

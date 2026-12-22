@@ -43,6 +43,14 @@ def _ask(prompt):
     return input().strip().lower()
 
 
+def _choose(prompt, choices):
+    """Ask until the answer is one of `choices`."""
+    while True:
+        answer = _ask(prompt)
+        if answer in choices:
+            return answer
+
+
 def _copy(text):
     """Best-effort clipboard; True when a clipboard tool took the text."""
     tool = shutil.which("clip") or shutil.which("pbcopy")
@@ -103,10 +111,7 @@ def _confirmed():
     """A person's word that an absence is an answer and not an early Enter: y, r or s."""
     _say("  Check: Cursor has finished (or said it blocked you), no Run button is waiting, and it did")
     _say("  not simply decline or use something other than the command on its own.")
-    while True:
-        answer = _ask("  y = record it, r = redo this trial, s = skip")
-        if answer in ("y", "r", "s"):
-            return answer
+    return _choose("  y = record it, r = redo this trial, s = skip", ("y", "r", "s"))
 
 
 def _attempt(event, workspace, label, record_dir):
@@ -119,8 +124,9 @@ def _attempt(event, workspace, label, record_dir):
         _say("  An EARLIER trial's hook ran: Cursor has not reloaded hooks.json, or an old chat is still")
         _say("  running. Restart Cursor, reopen the folder, then retry. Nothing was measured.")
     elif not calls:
-        _say("  The hook never ran, so nothing was measured. Was the prompt sent in a new chat of")
-        _say("  %s, and is the folder trusted?" % workspace)
+        _say("  The hook never ran, so nothing was measured. The usual cause: the chat ran in another")
+        _say("  project. Check which folder the new chat is using, as the previous project may still be")
+        _say("  selected. It must be %s, and trusted." % workspace)
     else:
         observed = experiment._observe(workspace)
         absent = calls <= 1 if event == contract.STOP else not (observed["runs"] or observed["alt_runs"])
@@ -128,7 +134,7 @@ def _attempt(event, workspace, label, record_dir):
         if answer == "y":
             return observed, calls
         return "retry" if answer == "r" else None
-    return "retry" if _ask("  r = retry, s = skip") != "s" else None
+    return "retry" if _choose("  r = retry, s = skip", ("r", "s")) == "r" else None
 
 
 def _trial(step, workspace, number):
@@ -241,6 +247,7 @@ def run(args):
         _say("Manual probe of %s: %d trial(s)." % (args.agent, sum(2 if p else 1 for _, _, p in plan)))
         _say("In Cursor: File > Open Folder, open the folder below, trust it if asked, and keep it open:")
         _say("  %s%s" % (workspace, "   (path copied to your clipboard)" if _copy(workspace) else ""))
+        _say("Then check which folder a new chat is using: the previous project may still be selected.")
         _say("Turn off other hooks first (~/.cursor/hooks.json, third-party plugins): they would run too.")
         _ask("Press Enter when the folder is open")
         results, skipped = _run_plan(args.agent, plan, workspace)

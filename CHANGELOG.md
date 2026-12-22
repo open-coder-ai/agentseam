@@ -32,6 +32,12 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `live-run-partial`: only recognition was checked, and the adapter did not claim the `SessionEnd` payload, which reads
   as Claude Code's (installed hooks name their agent). No block, rewrite or fail-mode claim changed. With a second
   recording, `agentseam probe conformance` now compares the two agents, and they agree on every trial at all three gates.
+- **Cursor is re-witnessed at 3.35.11** (desktop app, Agents Window, Windows, 2026-12-21). The gate trials were driven
+  by hand and all seven asserted claims agree; eight events were seen to fire. `sessionEnd`, `subagentStart` and
+  `subagentStop` did not fire, so their evidence is not refreshed, and the row stays `live-run-partial`. The editor's
+  side panel was not tested. No block, rewrite or fail-mode claim changed.
+- **The manual probe names the usual reason a hook never runs:** Cursor may still have the previous project selected.
+  Its retry-or-skip question now asks again on any answer other than `r` or `s`.
 
 ### Fixed
 

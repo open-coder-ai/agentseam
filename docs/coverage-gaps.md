@@ -6,8 +6,8 @@ other four in the matrix cannot be probed: there is nothing to drive). Witnessed
 `claude_code@2.1.354` at **all three gates and all eight trials**, including `escalate` (the
 one `PreToolUse` reading no vendor doc settles) -- see
 `data/recordings/claude_code@2.1.354.json`. The three gaps this file was written for are
-closed for `claude_code`; `cursor@3.21.18` is witnessed at two of them (`pre_tool` and
-`stop`) -- see the `verified` record in `data/matrix.json`. `codex_cli@0.179.0` is witnessed at
+closed for `claude_code`. `cursor@3.35.11` is witnessed at all three gates with some of the
+trials, driven by hand in Cursor's Agents Window -- see `data/recordings/cursor@3.35.11.json`. `codex_cli@0.179.0` is witnessed at
 all three gates and all eight trials, on Windows -- see `data/recordings/codex_cli@0.179.0.json`.
 Every other agent's are open, and the procedure below is how you close one.
 
@@ -40,9 +40,12 @@ Claude Code's 600 s default and so did not measure a timeout. What remains open:
 
 1. **Every other agent, at every gate.** Fourteen of the seventeen adapters have never been
    through the gate trials.
-   `cursor` is witnessed at `pre_tool` (a `{permission: deny}` on a `Write` was honoured and
-   the file never landed) and at `stop` (a `{followup_message}` re-ran the agent, and a silent
-   hook let the turn end, so `stop` fails open); its `prompt_submit` gate is still open.
+   `cursor` has been through some of them (at `3.35.11`, Windows, Agents Window): `deny` at all
+   three gates, `transform` at `pre_tool`, `crash` at `stop`, and, outside the recording, `crash`
+   with and without `failClosed` at `pre_tool` and `prompt_submit`. Open there: `silence`,
+   `timeout`, `unknown`, `escalate`, `allow`, rewrite at `prompt_submit`, the editor's side panel
+   and other platforms. `sessionEnd` did not fire even after the app was fully closed, and
+   `subagentStart`/`subagentStop` did not fire although a subagent ran.
 2. **`claude_code` on a platform other than `linux`.** A recording carries its `platform`.
 3. **Blocking outside the three gates.** A capture at `2.1.354` saw twelve events fire, but
    its probe only allows. The vendor says exit 2 blocks at `SubagentStop` and `PreCompact`
