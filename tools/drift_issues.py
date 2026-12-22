@@ -120,7 +120,7 @@ def _driver_notes(agent):
         notes += [
             "",
             "Before you run it, read the `isolation` note for `%s` in" % agent,
-            "`src/agentseam/data/harness.json`: without that setup the run can measure nothing.",
+            "`src/agentseam/data/harness.json`: it says what the run changes and when it can measure nothing.",
         ]
     return notes
 

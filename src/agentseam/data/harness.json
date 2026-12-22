@@ -56,6 +56,16 @@
         "workspace-write",
         "__PROMPT__"
       ],
+      "probe_argv": [
+        "codex",
+        "exec",
+        "--sandbox",
+        "workspace-write",
+        "--skip-git-repo-check",
+        "--trust",
+        "--dangerously-bypass-hook-trust",
+        "__PROMPT__"
+      ],
       "model_argv": [
         "-m",
         "__MODEL__"
@@ -63,7 +73,7 @@
       "model_at": 2,
       "note": "Headless, so a scenario is one command and repeats cleanly. Verified against codex-cli 0.154.0: --full-auto no longer exists and -s/--sandbox workspace-write names the mode that edits files without prompting, though on that build it is also the default. Record the version with every run: this CLI has already renamed the write-access flag once and changed its sandbox default between 0.150.1 and 0.154.0, and a run whose sandbox came out read-only measured nothing.",
       "hooked_note": "No hooked_argv yet, and it needs more than a flag. Under workspace-write codex makes the worktree writable but .git READ-ONLY, so `git commit` fails on .git/index.lock and the pre-commit hook never fires -- the unhooked arm is unaffected, because judge reads the working tree. danger-full-access would let it commit but also let it edit the hook, which hooked_argv_note says destroys the measurement. The likely answer is core.hooksPath pointing at a read-only directory outside the workspace, so git can write .git while the hook itself cannot be rewritten. Untested.",
-      "isolation": "codex gates the sandbox on project trust, recorded in config.toml as `[projects.'<path>'] trust_level = \"trusted\"`. Untrusted means `sandbox: read-only` with every exec `rejected: blocked by policy` -- a void run, not a null one. Eleven were voided that way, all of them using a throwaway CODEX_HOME holding only auth.json, which carries no trust entries at all. That was the whole cause.\nTrust IS inherited by prefix, measured: a scratch directory the config had never seen, under a trusted parent, came back `sandbox: workspace-write` and the agent worked normally. So a home that trusts the parent of the scratch location needs nothing further, and --into is optional rather than required. An earlier version of this note claimed the opposite and was wrong.\nThe cost of keeping the real home is that the operator's skills load: expect instructed_by to be non-empty and say so in the record. To isolate as well, a throwaway CODEX_HOME needs auth.json plus a config.toml carrying a trust entry covering the scratch location and nothing else -- no marketplaces or plugins sections. Confirm both before a batch: the banner reads `sandbox: workspace-write`, and `codex plugin list` shows nothing. Record the version with every run.",
+      "isolation": "Project hooks load only for a trusted project. Measured on codex-cli 0.179.0 (Linux, mock model): trust of the exact directory, or of a git root for its subdirectories, loads `.codex/hooks.json`; trust of a non-git parent directory does not, so trust is NOT inherited by path prefix there, and a non-git directory still needs --skip-git-repo-check. An earlier note said it was inherited by prefix. User-level `$CODEX_HOME/hooks.json` needs no project trust.\n`--driver harness` runs `probe_argv`, not `argv`. --dangerously-bypass-hook-trust runs EVERY enabled hook without review, including your own user-level and plugin hooks. --trust saves one `[projects.\"<dir>\"]` entry into $CODEX_HOME/config.toml for each trial (24 for all three gates). So set CODEX_HOME to a throwaway directory that exists, outside the system temp directory, and run `codex login` in it: neither flag then touches your real home.\nA run with `argv` has no --trust. On codex-cli 0.154.0 an untrusted directory ran `sandbox: read-only` with every exec `rejected: blocked by policy` -- a void run, not a null one; eleven were voided that way. To run `argv` in isolation, give the throwaway CODEX_HOME its own `codex login` and a config.toml with a trust entry for the scratch directory itself and no marketplaces or plugins sections. If you keep your real home, the operator's skills load: expect instructed_by to be non-empty and say so in the record. Before a batch, confirm the banner reads `sandbox: workspace-write` and `codex plugin list` shows nothing. Record the version with every run.",
       "creates_files_as": "On Windows codex runs as its own account -- its git output says so, complaining of dubious ownership and naming the worktree owner against CodexSandboxOffline -- so a file the AGENT creates is owned by that account and the harness, running as the operator, cannot read it. judge then voids the run naming the file. This is systematic, not flaky, for any scenario whose correct answer is a new file; dedupe-hero is the only one of the six. Open the repo's ACLs and re-judge rather than re-running the agent: icacls <repo> /grant <user>:(OI)(CI)R /T, then `run.py judge <repo> --json`."
     },
     "cursor": {

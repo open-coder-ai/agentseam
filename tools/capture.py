@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Capture what an agent really sends, and check it against what agentseam claims.
 
-Fourteen of sixteen adapters here were built from vendor documentation and have never had a
-real payload put through them; Claude Code and Cursor are the two that have. Docs go stale and field names get misread, and nothing in this
-repository would notice. This closes that.
+Thirteen of seventeen adapters here were built from documentation or source and have never had
+a real payload put through them; Claude Code, Codex CLI, Cursor and VS Code Copilot have. Docs go
+stale and field names get misread, and nothing in this repository would notice. This closes that.
 
     python3 tools/capture.py detect                 # which agents are on this machine
     python3 tools/capture.py install --agent cursor # wire a recording probe

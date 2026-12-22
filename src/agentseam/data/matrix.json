@@ -2051,18 +2051,21 @@
     "tier": "block+rewrite",
     "config": ".codex/hooks.json",
     "verified": {
-      "basis": "live-run-partial",
-      "version": "0.169.0",
-      "date": "2026-12-01",
-      "method": "vendor source (codex-rs: config/src/hook_config.rs, hooks/src/schema.rs, engine/output_parser.rs, engine/discovery.rs), plus a live capture on Windows: 74 real payloads across two sessions, every one claimed by this adapter. That run is what corrected the event-name casing, the write-tool vocabulary and the per-event response dialects -- each of which source alone had been read wrongly. `observed` lists the events actually seen fire; the rest of this row still rests on source. HookEventName.ts is deliberately no longer cited: it is a ts-rs binding for the App Server's IDE-facing protocol, not the CLI hook dialect this adapter speaks, and citing it is what put camelCase event names here. Re-witnessed 2026-12-01 on Codex CLI 0.169.0 (Windows, PowerShell, installed from npm @openai/codex@latest): one live session captured with tools/capture.py -- a question, a file read, a shell command (git status), a file write, then exit -- yielding 15 payloads, 15/15 claimed by this adapter, no unknown events. Events seen fire were PreToolUse, PostToolUse, SessionStart, Stop and UserPromptSubmit, the same five as `observed`; SessionEnd, PreCompact, SubagentStart and SubagentStop did not fire. The probe records payload shape and always allows, so this run checked payload recognition, not block, rewrite or fail-mode behaviour. The file write arrived only as PreToolUse/PostToolUse with tool_input.command; no separate apply_patch-shaped payload was seen. Whether the hook needed /hooks trust was not recorded.",
+      "basis": "live-run",
+      "version": "0.179.0",
+      "date": "2026-12-21",
+      "method": "vendor source (codex-rs: config/src/hook_config.rs, hooks/src/schema.rs, engine/output_parser.rs, engine/discovery.rs), plus a live capture on Windows: 74 real payloads across two sessions, every one claimed by this adapter. That run is what corrected the event-name casing, the write-tool vocabulary and the per-event response dialects -- each of which source alone had been read wrongly. At that capture `observed` listed only the events seen by then; the rest of the row rested on source. HookEventName.ts is deliberately no longer cited: it is a ts-rs binding for the App Server's IDE-facing protocol, not the CLI hook dialect this adapter speaks, and citing it is what put camelCase event names here. Re-witnessed 2026-12-01 on Codex CLI 0.169.0 (Windows, PowerShell, installed from npm @openai/codex@latest): one live session captured with tools/capture.py -- a question, a file read, a shell command (git status), a file write, then exit -- yielding 15 payloads, 15/15 claimed by this adapter, no unknown events. Events seen fire were PreToolUse, PostToolUse, SessionStart, Stop and UserPromptSubmit, the same five as `observed`; SessionEnd, PreCompact, SubagentStart and SubagentStop did not fire. The probe records payload shape and always allows, so this run checked payload recognition, not block, rewrite or fail-mode behaviour. The file write arrived only as PreToolUse/PostToolUse with tool_input.command; no separate apply_patch-shaped payload was seen. Whether the hook needed /hooks trust was not recorded. Re-witnessed 2026-12-21 on Codex CLI 0.179.0 (npm; Windows 11 build 26100, Windows PowerShell 5.1, a real OpenAI model, throwaway CODEX_HOME, non-admin \"unelevated\" sandbox): agentseam probe run --driver harness --record at pre_tool, prompt_submit and stop, eight trials each, one run per gate, and all nine asserted claims agree. crash, silence, timeout and unknown let the action run; the timeout trial set a 5 s hook timeout and is the first real timeout reading for Codex. transform ran the rewritten command at pre_tool; at prompt_submit nothing ran. A Stop block re-fired the hook up to the probe's own cap (11 invocations), so no Codex limit was seen up to there. Two interactive sessions with tools/capture.py (codex --no-daemon) gave 24 payloads with no unknown events, and all nine mapped events fired (PreCompact via /compact). This adapter claimed 22 of the 24; the other two are consistent with the two SessionEnd payloads, which look like Claude Code's and are claimed by that adapter (shown separately on Linux with this build against a mock model). The capture always allows, so it shows recognition only. The one file written went through a shell command, so no apply_patch payload was seen. Not tested: Linux or macOS with a real model, the admin and MXC sandboxes, onFailure, and PermissionRequest and PostCompact, which /hooks lists and this adapter does not map.",
       "observed": [
         "post_tool",
+        "pre_compact",
         "pre_tool",
         "prompt_submit",
+        "session_end",
         "session_start",
-        "stop"
-      ],
-      "fallback_basis": "vendor-source"
+        "stop",
+        "subagent_start",
+        "subagent_stop"
+      ]
     },
     "events": {
       "pre_tool": {
@@ -2071,22 +2074,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "basis": "live-run",
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "test": "data/recordings/codex_cli@0.179.0.json"
           },
           "rewrite": {
-            "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "basis": "live-run",
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "test": "data/recordings/codex_cli@0.179.0.json"
           },
           "fail_mode": {
-            "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "basis": "live-run",
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "test": "data/recordings/codex_cli@0.179.0.json"
           }
         }
       },
@@ -2097,21 +2100,21 @@
         "evidence": {
           "block": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -2121,22 +2124,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "basis": "live-run",
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "test": "data/recordings/codex_cli@0.179.0.json"
           },
           "rewrite": {
-            "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "basis": "live-run",
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "test": "data/recordings/codex_cli@0.179.0.json"
           },
           "fail_mode": {
-            "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "basis": "live-run",
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "test": "data/recordings/codex_cli@0.179.0.json"
           }
         }
       },
@@ -2147,21 +2150,21 @@
         "evidence": {
           "block": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -2172,21 +2175,21 @@
         "evidence": {
           "block": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired, but this adapter did not claim the payload, which reads as Claude Code's. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired, but this adapter did not claim the payload, which reads as Claude Code's. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired, but this adapter did not claim the payload, which reads as Claude Code's. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -2197,21 +2200,21 @@
         "evidence": {
           "block": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired (via /compact) and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired (via /compact) and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired (via /compact) and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -2221,22 +2224,22 @@
         "fail_mode": "open",
         "evidence": {
           "block": {
-            "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "basis": "live-run",
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "test": "data/recordings/codex_cli@0.179.0.json"
           },
           "rewrite": {
-            "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "basis": "live-run",
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "test": "data/recordings/codex_cli@0.179.0.json"
           },
           "fail_mode": {
-            "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "basis": "live-run",
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "test": "data/recordings/codex_cli@0.179.0.json"
           }
         }
       },
@@ -2247,21 +2250,21 @@
         "evidence": {
           "block": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       },
@@ -2272,26 +2275,26 @@
         "evidence": {
           "block": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "rewrite": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           },
           "fail_mode": {
             "basis": "live-run-partial",
-            "date": "2026-08-28",
-            "version": "0.150.1",
-            "method": "row-level live-run-partial: see this row's own verified.method for the full account."
+            "date": "2026-12-21",
+            "version": "0.179.0",
+            "method": "live capture 2026-12-21, Codex CLI 0.179.0 (Windows), tools/capture.py's always-allow probe: the event fired and this adapter claimed its payload. The probe only allows, so block, rewrite and fail_mode were not exercised at this event."
           }
         }
       }
     },
-    "notes": "Claude-family decision shape (hookSpecificOutput.permissionDecision) and Claude-family PascalCase event names (verified against hook_config.rs/schema.rs; an earlier version of this note wrongly said camelCase, sourced from the App Server's separate IDE-facing protocol rather than the CLI hook dialect this adapter speaks). Told apart from Claude Code by turn_id: permission_mode and model were also believed exclusive to Codex and turned out not to be -- a real live-captured Claude Code payload carries permission_mode too, and model cannot discriminate either since Cursor's base hook schema also sends it on every event -- so turn_id is the only one of the three still unrefuted by a real payload. Deny is sent as JSON with exit 0: on Windows Codex wraps hooks in powershell -Command, which collapses exit 2 into 1, so an exit-code deny does not survive that platform. That same PowerShell wrapper will not RUN a command line beginning with a quoted path -- it parses as a string expression, not an invocation -- so installs emit Codex's own commandWindows override carrying the `&` call operator (witnessed live 2026-08-28: without it every hook failed with exit 1 and never executed). Three response dialects, one per event group, because every per-event output struct is deny_unknown_fields and rejects the whole response over a foreign key: pre_tool takes hookSpecificOutput.permissionDecision, prompt_submit and stop take a top-level {decision: block, reason}, and the observation-only events accept no verdict at all and get silence. A bare allow is silence everywhere -- permissionDecision:allow is rejected unless it carries updatedInput, and a rejected response fails OPEN. ask is likewise unsupported and degrades to a deny with an explanatory reason. Live capture 2026-08-28 (36 payloads) settled the write vocabulary: Codex sends exactly two tool names, Bash and apply_patch, and BOTH carry only tool_input.command -- apply_patch is the file-writing tool and the patch rides in that string, so event.path and event.content are None on a real write and a content policy has to gate on event.command. The file_path/content/new_string/edits vocabulary previously read here was Claude Code's, copied over on an assumption, and no Codex payload has ever carried it. The same capture showed SessionStart carries no turn_id (it is not turn-scoped) and nothing else separates it from Claude Code's, so detect() now declines on it rather than answering in the wrong dialect."
+    "notes": "Claude-family decision shape (hookSpecificOutput.permissionDecision) and Claude-family PascalCase event names (verified against hook_config.rs/schema.rs; an earlier version of this note wrongly said camelCase, sourced from the App Server's separate IDE-facing protocol rather than the CLI hook dialect this adapter speaks). Told apart from Claude Code by turn_id: permission_mode and model were also believed exclusive to Codex and turned out not to be -- a real live-captured Claude Code payload carries permission_mode too, and model cannot discriminate either since Cursor's base hook schema also sends it on every event -- so turn_id is the only one of the three still unrefuted by a real payload. Deny is sent as JSON with exit 0: on Windows Codex wraps hooks in powershell -Command, which collapses exit 2 into 1, so an exit-code deny does not survive that platform. That same PowerShell wrapper will not RUN a command line beginning with a quoted path -- it parses as a string expression, not an invocation -- so installs emit Codex's own commandWindows override carrying the `&` call operator (witnessed live 2026-08-28: without it every hook failed with exit 1 and never executed). Three response dialects, one per event group, because every per-event output struct is deny_unknown_fields and rejects the whole response over a foreign key: pre_tool takes hookSpecificOutput.permissionDecision, prompt_submit and stop take a top-level {decision: block, reason}, and the observation-only events accept no verdict at all and get silence. A bare allow is silence everywhere -- permissionDecision:allow is rejected unless it carries updatedInput, and a rejected response fails OPEN. ask is likewise unsupported and degrades to a deny with an explanatory reason. Live capture 2026-08-28 (36 payloads) settled the write vocabulary: Codex sends exactly two tool names, Bash and apply_patch, and BOTH carry only tool_input.command -- apply_patch is the file-writing tool and the patch rides in that string, so event.path and event.content are None on a real write and a content policy has to gate on event.command. The file_path/content/new_string/edits vocabulary previously read here was Claude Code's, copied over on an assumption, and no Codex payload has ever carried it. The same capture showed SessionStart carries no turn_id (it is not turn-scoped) and nothing else separates it from Claude Code's, so detect() now declines on it rather than answering in the wrong dialect. At 0.179.0 a SessionEnd payload carries nothing that separates it from Claude Code's, so detection claims it as claude_code; a hook installed by agentseam names its agent and does not rely on detection."
   },
   "windsurf": {
     "display": "Windsurf (Cascade)",

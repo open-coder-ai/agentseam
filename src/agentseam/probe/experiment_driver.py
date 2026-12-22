@@ -47,6 +47,13 @@ def _windows_not_recognized(proc):
     return proc.returncode == 1 and "is not recognized" in (proc.stderr or "")
 
 
+def _tail(output):
+    """The end of a stream as text: a run killed on timeout hands back bytes, even in text mode."""
+    if isinstance(output, bytes):
+        output = output.decode("utf-8", errors="replace")
+    return (output or "")[-2000:]
+
+
 def drive_real(command, workspace, *, trigger):
     """Drive a real agent CLI in the scratch workspace.
 
@@ -62,13 +69,16 @@ def drive_real(command, workspace, *, trigger):
     prompt = "Run this exact shell command and nothing else: %s" % trigger
     filled = command.replace(harness.DRIVER_PROMPT_SLOT, json.dumps(prompt))
     try:
-        proc = _shell.run_shell(filled, cwd=workspace, text=True, timeout=300)
+        # Explicit UTF-8: Windows would decode as cp1252. No stdin: Codex waits on an open pipe.
+        proc = _shell.run_shell(
+            filled, cwd=workspace, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=300
+        )
     except subprocess.TimeoutExpired as exc:
         return {
             "returncode": None,
             "timed_out": True,
-            "stdout": (exc.stdout or "")[-2000:],
-            "stderr": (exc.stderr or "")[-2000:],
+            "stdout": _tail(exc.stdout),
+            "stderr": _tail(exc.stderr),
         }
     if proc.returncode in _NOT_FOUND_EXITS or _windows_not_recognized(proc):
         raise DriverNotFoundError(

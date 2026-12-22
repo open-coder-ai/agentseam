@@ -1,8 +1,9 @@
 # Verifying an adapter against a real agent
 
-Fifteen of the seventeen adapters here rest on vendor documentation or source and have never had
-a real payload put through them; Claude Code and Cursor are the two that have. The matrix says so — `agentseam matrix --json` reports a `basis`
-per agent, and only Claude Code's is `live-run`. Docs go stale and field names get misread,
+Thirteen of the seventeen adapters here rest on documentation, source or a third-party install and
+have never had a real payload put through them; Claude Code, Codex CLI, Cursor and VS Code Copilot
+have. The matrix says so — `agentseam matrix --json` reports a `basis` per agent, and only Claude
+Code's and Codex CLI's are `live-run`. Docs go stale and field names get misread,
 and nothing in this repository would notice.
 
 This turns an hour at a real machine into evidence.
@@ -29,6 +30,13 @@ python3 tools/capture.py uninstall --agent cursor  # remove the probe
 ```
 
 Paste the report back. Repeat for whichever other agents you have.
+
+### Codex
+
+Start it with `codex --no-daemon`: without that flag `/quit` only disconnects from a background
+server, and `SessionEnd` is not captured. Trust the folder, then trust the new hooks ("Trust all
+and continue", or `/hooks`). Ask it to run a command, type `/compact`, then `/quit`.
+On Windows the non-admin sandbox is enough.
 
 ## Why it is safe to run
 

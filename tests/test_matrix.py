@@ -175,7 +175,7 @@ def test_only_rows_actually_observed_claim_a_live_run():
     from agentseam.matrix import BASIS_INHERITED, BASIS_LIVE, basis
 
     live = sorted(a for a in A.MATRIX if basis(a) == BASIS_LIVE)
-    assert live == ["claude_code"]
+    assert live == ["claude_code", "codex_cli"]
     for agent in A.MATRIX:
         if basis(agent) == BASIS_INHERITED:
             assert agent not in A.adapters.ADAPTERS, agent

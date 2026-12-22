@@ -11,6 +11,9 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is unchanged: `doctor` exits 1 for a row older than 90 days.
 
 ### Changed
+- **`agentseam probe run --driver harness` uses its own Codex command line** (`probe_argv` in `harness.json`), adding
+  `--skip-git-repo-check`, `--trust` and `--dangerously-bypass-hook-trust`. The last runs every enabled hook without
+  review and `--trust` writes a project entry per trial, so use a throwaway `CODEX_HOME`. The shared `argv` is unchanged.
 - **The staleness watcher keeps one tracking issue per agent**, titled `evidence: <agent> — re-witness wanted`, and
   updates it in place (older versioned titles are adopted). It reports evidence older than 90 days as well as drift. It
   closes the issue once every measured row is current or, for an agent with no release feed, within 90 days; an
@@ -19,8 +22,21 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Claude Code is re-witnessed at 2.1.354** (Linux, 2026-12-21). All 24 gate trials match 2.1.275, and twelve events
   were seen to fire. The nine outside the gates are now `live-run-partial`, because only payload recognition was
   checked there. No block, rewrite or fail-mode claim changed.
+- **Codex CLI is re-witnessed at 0.179.0** (Windows, non-admin sandbox, 2026-12-21). All nine asserted gate claims
+  agree, and all nine mapped events were seen to fire, so the row is now `live-run`. The six outside the gates are
+  `live-run-partial`: only recognition was checked, and the adapter did not claim the `SessionEnd` payload, which reads
+  as Claude Code's (installed hooks name their agent). No block, rewrite or fail-mode claim changed. With a second
+  recording, `agentseam probe conformance` now compares the two agents, and they agree on every trial at all three gates.
 
 ### Fixed
+- **The probe can measure Codex CLI 0.179.0.** `--driver harness` never reached the hook. The `timeout` trial now caps
+  the hook at 5 s (Codex's default is 600 s). At `stop` the probe stops refusing after 10 calls, because Codex never ends
+  a refused Stop itself, and `escalate` there no longer reads `prompted` when the driver finished.
+- **Probe runs on Windows and killed runs.** The scratch workspace inherits the TEMP directory's ACL, so Codex's
+  sandbox can write in it (CPython 3.12.4+ makes `mkdtemp` owner-only there); a blocked `allow` no longer blames only
+  the dialect. A sentinel written as UTF-16 by Windows PowerShell 5.1 is counted, driver
+  output is decoded as UTF-8, the driver gets no stdin, and a timed-out run no longer breaks `--json`. When the hook
+  never fired and the driver failed, the reading gives its exit code and stderr.
 - **The staleness watcher follows VS Code releases for `vscode_copilot` and `copilot`** (`microsoft/vscode`). Both
   rows pin VS Code builds, and the former feed, `microsoft/vscode-copilot-release`, returned an HTTP error in CI on
   2026-12-22.
