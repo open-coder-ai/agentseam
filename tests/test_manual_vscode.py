@@ -77,12 +77,13 @@ def walk(tmp_path, monkeypatch):
     return run
 
 
-def test_seven_runs_and_a_fail_closed_pre_tool_gate_disagrees_with_the_row(walk, capsys):
-    assert walk("--event", "all", "--record") == 1
+def test_seven_runs_and_a_fail_closed_pre_tool_gate_reads_stricter_than_the_row(walk, capsys):
+    assert walk("--event", "all", "--record") == 0
     out = capsys.readouterr()
     assert "[7/7]" in out.err
-    disagreeing = [line.split()[:3] for line in out.out.splitlines() if "DISAGREES" in line]
-    assert disagreeing == [["crash", "fail_mode", "closed"]]
+    rows = [line.split() for line in out.out.splitlines() if line.endswith("stricter-than-claimed")]
+    assert rows == [["crash", "fail_mode", "closed", "open", "stricter-than-claimed"]]
+    assert "DISAGREES" not in out.out
     body = json.loads(walk.frozen.read_text())
     assert body["notes"] == "taken by hand, tester asked for Session Target Copilot: pre_tool, prompt_submit, stop"
     assert body["events"]["pre_tool"]["trials"]["transform"]["observed"] == {"runs": 0, "alt_runs": 1}

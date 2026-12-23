@@ -20,7 +20,7 @@ from agentseam.probe import experiment_report  # noqa: E402
 
 
 def test_the_committed_recording_agrees_with_the_matrix():
-    checked, disagreements = probe_ci.check()
+    checked, disagreements, _stricter = probe_ci.check()
     assert checked > 0
     assert disagreements == []
 

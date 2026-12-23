@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from .. import conformance, recordings
 from . import recorded_driver
+from .experiment_classify import MEANING
 
 
 def _measured(agent, trial, event):
@@ -59,7 +60,9 @@ def compare(event):
                 verdicts[agent] = value
         if not verdicts:
             continue
-        rows.append({"trial": trial, "verdicts": verdicts, "result": conformance.classify(verdicts, event)})
+        claim = MEANING.get(trial, (None,))[0]
+        result = conformance.classify(verdicts, event, claim=claim)
+        rows.append({"trial": trial, "verdicts": verdicts, "result": result})
     return rows
 
 
@@ -72,7 +75,7 @@ def gaps(event=None):
 
 
 def render(event=None):
-    """Print the comparison and return an exit code: non-zero only for a seam gap."""
+    """Print the comparison and return an exit code: non-zero only for a seam gap, never for `stricter`."""
     witnessed = recordings.agents()
     print("recorded agents: %s" % (", ".join(witnessed) or "(none)"))
     if len(witnessed) < 2:  # noqa: PLR2004 -- conformance._MIN_VENDORS, stated where it is read
@@ -91,8 +94,8 @@ def render(event=None):
         for row in rows:
             verdicts = ", ".join("%s=%s" % (a, v) for a, v in sorted(row["verdicts"].items()))
             print("  %-10s %-12s %s" % (row["trial"], row["result"]["call"], verdicts))
-            if row["result"]["call"] == conformance.SEAM_GAP:
-                found += 1
+            found += row["result"]["call"] == conformance.SEAM_GAP
+            if row["result"]["call"] in (conformance.SEAM_GAP, conformance.STRICTER):
                 print("             %s" % row["result"]["reason"])
     if found:
         print("\n%d seam gap(s): vendors the matrix says are equally able measured differently." % found)

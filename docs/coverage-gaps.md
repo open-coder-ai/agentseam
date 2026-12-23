@@ -9,6 +9,8 @@ one `PreToolUse` reading no vendor doc settles) -- see
 closed for `claude_code`. `cursor@3.35.11` is witnessed at all three gates with some of the
 trials, driven by hand in Cursor's Agents Window -- see `data/recordings/cursor@3.35.11.json`. `codex_cli@0.179.0` is witnessed at
 all three gates and all eight trials, on Windows -- see `data/recordings/codex_cli@0.179.0.json`.
+`vscode_copilot@1.151.1` is witnessed at all three gates with some of the trials, driven by hand in
+a Copilot session -- see `data/recordings/vscode_copilot@1.151.1.json`.
 Every other agent's are open, and the procedure below is how you close one.
 
 Closing them needs a machine where the vendor's own client is installed and authenticated.
@@ -38,7 +40,7 @@ initiative exists to enforce (contract invariant 1).
 short hook timeout; readings at `pre_tool` and `stop` in earlier recordings never reached
 Claude Code's 600 s default and so did not measure a timeout. What remains open:
 
-1. **Every other agent, at every gate.** Fourteen of the seventeen adapters have never been
+1. **Every other agent, at every gate.** Thirteen of the seventeen adapters have never been
    through the gate trials.
    `cursor` has been through some of them (at `3.35.11`, Windows, Agents Window): `deny` at all
    three gates, `transform` at `pre_tool`, `crash` at `stop`, and, outside the recording, `crash`
@@ -46,6 +48,10 @@ Claude Code's 600 s default and so did not measure a timeout. What remains open:
    `timeout`, `unknown`, `escalate`, `allow`, rewrite at `prompt_submit`, the editor's side panel
    and other platforms. `sessionEnd` did not fire even after the app was fully closed, and
    `subagentStart`/`subagentStop` did not fire although a subagent ran.
+   `vscode_copilot` has been through `deny` at all three gates, `crash` at all three (at
+   `pre_tool` it blocked, stricter than the row) and `transform` at `pre_tool`. Open there:
+   `silence`, `timeout`, `unknown`, `escalate`, `allow`, refusals at `post_tool` and
+   `subagent_stop`, the Agents window, the Local harness, Copilot CLI and other platforms.
 2. **`claude_code` on a platform other than `linux`.** A recording carries its `platform`.
 3. **Blocking outside the three gates.** A capture at `2.1.354` saw twelve events fire, but
    its probe only allows. The vendor says exit 2 blocks at `SubagentStop` and `PreCompact`

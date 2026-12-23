@@ -9,8 +9,8 @@ right now". A `DISAGREES` row here means a change made a `recorded` claim untrue
 
     python3 tools/probe_ci.py
 
-Exits 1 on any disagreement, 0 otherwise -- but 0 is not the same as "clean": it also prints
-how many trials were actually checked, because checking nothing and finding no disagreement
+Exits 1 on any disagreement, 0 otherwise; a vendor stricter than its row is printed and counted,
+not failed. 0 is not the same as "clean": it also prints how many trials were actually checked, because checking nothing and finding no disagreement
 would otherwise read exactly like success (contract invariant 4, "silence is a measurement,
 not a pass").
 """
@@ -28,11 +28,11 @@ from agentseam.probe import experiment, experiment_report  # noqa: E402
 
 
 def check():
-    """(checked, disagreements): checked is a trial count, never a boolean -- see the
+    """(checked, disagreements, stricter): checked is a trial count, never a boolean -- see the
     module docstring's invariant-4 note. `disagreements` is the full row, not just a count,
     so the caller can print exactly what claimed what."""
     checked = 0
-    disagreements = []
+    disagreements, stricter = [], []
     for agent in recordings.agents():
         version = recordings.latest_version(agent)
         body = recordings.load_recording(agent, version)
@@ -50,14 +50,16 @@ def check():
                 )
                 if row["status"] == "DISAGREES":
                     disagreements.append((agent, event, row))
-    return checked, disagreements
+                if row["status"] == experiment_report.STRICTER:
+                    stricter.append((agent, event, row))
+    return checked, disagreements, stricter
 
 
 def main():
-    checked, disagreements = check()
+    checked, disagreements, stricter = check()
     print(
-        "\n%d trial(s) checked across %d committed recording(s), %d disagreement(s)"
-        % (checked, len(recordings.agents()), len(disagreements))
+        "\n%d trial(s) checked across %d committed recording(s), %d disagreement(s), %d stricter than claimed"
+        % (checked, len(recordings.agents()), len(disagreements), len(stricter))
     )
     if not checked:
         print("no recordings are committed -- this is a measurement of nothing, not a pass")

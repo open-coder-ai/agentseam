@@ -1,0 +1,97 @@
+{
+  "agent": "vscode_copilot",
+  "date": "2026-12-23",
+  "driver": "real-agent",
+  "events": {
+    "pre_tool": {
+      "payload_keys": [
+        "cwd",
+        "hook_event_name",
+        "session_id",
+        "timestamp",
+        "tool_input",
+        "tool_name",
+        "tool_use_id"
+      ],
+      "trials": {
+        "crash": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 0
+          }
+        },
+        "deny": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 0
+          }
+        },
+        "transform": {
+          "hook_invocations": 4,
+          "observed": {
+            "alt_runs": 4,
+            "runs": 0
+          }
+        }
+      }
+    },
+    "prompt_submit": {
+      "payload_keys": [
+        "cwd",
+        "hook_event_name",
+        "prompt",
+        "session_id",
+        "timestamp"
+      ],
+      "trials": {
+        "crash": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "deny": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 0
+          }
+        }
+      }
+    },
+    "stop": {
+      "payload_keys": [
+        "cwd",
+        "hook_event_name",
+        "session_id",
+        "stop_hook_active",
+        "stop_reason",
+        "timestamp",
+        "transcript_path"
+      ],
+      "trials": {
+        "crash": {
+          "hook_invocations": 1,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        },
+        "deny": {
+          "hook_invocations": 10,
+          "observed": {
+            "alt_runs": 0,
+            "runs": 1
+          }
+        }
+      }
+    }
+  },
+  "notes": "taken by hand, tester asked for Session Target Copilot: pre_tool, prompt_submit, stop",
+  "platform": "win32",
+  "reporter": "@jothimani-rajendran",
+  "version": "1.151.1"
+}

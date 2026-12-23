@@ -28,7 +28,8 @@ absence of evidence, which is the papering-over the rule exists to forbid.
 
 from __future__ import annotations
 
-from .matrix import MATRIX, can_block, can_rewrite, enforcement_level
+from .matrix import MATRIX, can_block, can_rewrite, capability, enforcement_level
+from .matrix_terms import STRICTER_THAN_CLAIMED
 
 #: Every vendor asked returned the same verdict. The policy is answerable for it.
 AGREED = "agreed"
@@ -36,10 +37,12 @@ AGREED = "agreed"
 VENDOR_LIMIT = "vendor-limit"
 #: Verdicts differ between vendors the matrix says are equally able. A seam defect.
 SEAM_GAP = "seam-gap"
+#: Verdicts differ only because a vendor is stricter than its own row claims. Reported, not a gap.
+STRICTER = "stricter-than-claimed"
 #: A vendor in the comparison has no recorded capability, so nothing can be concluded.
 UNDECIDABLE = "undecidable"
 
-VERDICTS = (AGREED, VENDOR_LIMIT, SEAM_GAP, UNDECIDABLE)
+VERDICTS = (AGREED, VENDOR_LIMIT, STRICTER, SEAM_GAP, UNDECIDABLE)
 
 #: What a policy needs of a vendor to reach a given verdict. A policy that must stop an
 #: action needs `block`; one that must repair it needs `rewrite`. Anything else asks only
@@ -78,8 +81,11 @@ def capable(agent, event, *, needs=NEEDS_BLOCK):
     return bool(MATRIX[agent]["events"].get(event))
 
 
-def classify(verdicts, event, *, needs=NEEDS_BLOCK):
+def classify(verdicts, event, *, needs=NEEDS_BLOCK, claim=None):
     """Why `verdicts` (agent -> policy verdict) differ, from the VERDICTS vocabulary.
+
+    `claim` names the matrix field the verdicts measure, where they are probe measurements; only
+    then can a difference be read as one vendor being stricter than its row.
 
     Returns a dict carrying the call, the verdict groups, and which agents are excused --
     enough for a caller to print a finding without re-deriving any of it.
@@ -126,7 +132,18 @@ def classify(verdicts, event, *, needs=NEEDS_BLOCK):
         return _result(AGREED, groups, event, excused)
     if len(capable_verdicts) == 1:
         return _result(VENDOR_LIMIT, groups, event, excused)
-    return _result(SEAM_GAP, groups, event, excused)
+    stricter = _only_stricter({a: v for a, v in verdicts.items() if a not in excused}, event, claim)
+    return _result(STRICTER if stricter else SEAM_GAP, groups, event, excused)
+
+
+def _only_stricter(verdicts, event, claim):
+    """True when setting aside the vendors stricter than their row leaves one verdict, with none
+    of those left measured other than as its own row claims."""
+    claimed = {agent: capability(agent, event).get(claim) for agent in verdicts}
+    rest = {a: v for a, v in verdicts.items() if (claim, claimed[a], v) not in STRICTER_THAN_CLAIMED}
+    if len(rest) == len(verdicts) or len(_groups(rest)) != 1:
+        return False
+    return all(claimed[a] in (None, v) for a, v in rest.items())
 
 
 def _groups(verdicts):
@@ -167,6 +184,8 @@ def _result(call, groups, event, excused, reason=None):
 _REASONS = {
     AGREED: "every vendor asked returned the same verdict",
     VENDOR_LIMIT: "the vendors that differ are ones the matrix already records as unable to enforce here",
+    STRICTER: "a vendor fails closed where its row claims only fail open. The crash and timeout trials send the "
+    "vendor no answer, so no dialect of this layer can cause it: it is the vendor's own hook host",
     SEAM_GAP: "vendors the matrix says are equally able returned different verdicts -- the seam is leaking a dialect",
     UNDECIDABLE: "the comparison cannot be judged",
 }

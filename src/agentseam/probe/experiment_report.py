@@ -17,6 +17,9 @@ from .. import contract, evidence_report, matrix, matrix_evidence, matrix_terms
 #: What the reference driver measures where the documentation is silent (experiment.py).
 UNDOCUMENTED = "undocumented"
 
+#: A vendor stricter than its row (matrix_terms.STRICTER_THAN_CLAIMED): shown, never "agrees", not failing.
+STRICTER = "stricter-than-claimed"
+
 #: Claim bases a documentation-silent reading cannot contradict: each was read from the
 #: vendor's source or watched on a running agent, which is more than the docs say.
 _OUTRANKS_DOCS = (matrix_terms.BASIS_LIVE, matrix_terms.BASIS_LIVE_PARTIAL, matrix_terms.BASIS_SOURCE)
@@ -43,7 +46,8 @@ def diff_against_matrix(results, event=contract.PRE_TOOL):
     not a disagreement -- absence is not a claim (task 3, 2026-09-07). A field the matrix
     has no home for at all (`baseline_ok`, a run-health check, not a vendor claim) is
     `unrecorded`. The reference's `undocumented` against a claim read from source or
-    watched live is `docs-silent`: silence in the docs is no evidence against either.
+    watched live is `docs-silent`: silence in the docs is no evidence against either. A vendor
+    that fails closed where its row claims `open` is `stricter-than-claimed`.
     """
     agent, event = results[0]["agent"], results[0].get("event", event)
     cell = matrix.capability(agent, event)
@@ -58,6 +62,8 @@ def diff_against_matrix(results, event=contract.PRE_TOOL):
         else:
             claimed = cell[key]
             status = "agrees" if claimed == measured else "DISAGREES"
+            if (key, claimed, measured) in matrix_terms.STRICTER_THAN_CLAIMED:
+                status = STRICTER
             if measured == UNDOCUMENTED and _outranks_docs(agent, event, key):
                 status = "docs-silent"
         rows.append({"trial": r["trial"], "field": field, "measured": measured, "asserted": claimed, "status": status})
@@ -152,7 +158,10 @@ def render(results, *, agent, event, driver):
     print()
     for r in results:
         print("  %-10s %s" % (r["trial"], r["reading"]))
-    if any(d["status"] == "docs-silent" for d in diff_against_matrix(results)):
+    statuses = {d["status"] for d in diff_against_matrix(results)}
+    if STRICTER in statuses:
+        print("\n%s: the vendor failed closed where the matrix claims only fail open. Not a failure." % STRICTER)
+    if "docs-silent" in statuses:
         print(
             "\ndocs-silent: the documentation does not say; the matrix's claim rests on a vendor-source or live-run record."
         )

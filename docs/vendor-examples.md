@@ -14,9 +14,9 @@ produces — an example nobody regenerates is a claim nobody checks.
 What the pages cannot do is verify the vendors. Each row records what its claims rest on —
 `live-run`, `live-run-partial`, `vendor-source`, `vendor-docs`, `third-party-install`,
 `inherited` — and most are vendor documentation, which is a claim about what a vendor *says*
-rather than an observation of what their build does. The Claude Code and Codex CLI rows rest on a
-full live run; Cursor and VS Code Copilot each rest on a partial one, with the observed
-events listed on the row. Vendors change hook surfaces without notice, so **verify against
+rather than an observation of what their build does. The Claude Code, Codex CLI and VS Code Copilot
+rows rest on a full live run; Cursor rests on a partial one, with the observed events listed
+on the row. Vendors change hook surfaces without notice, so **verify against
 your own installation before relying on any of it**, and open an issue if a page is wrong.
 
 ```bash
