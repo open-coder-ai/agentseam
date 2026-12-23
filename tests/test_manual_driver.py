@@ -229,3 +229,21 @@ def test_replaying_a_partial_recording_takes_only_the_trials_it_holds(kit, capsy
     capsys.readouterr()
     assert cli_main(["probe", "run", "--agent", "cursor", "--event", "stop", "--json"]) == 0
     assert [r["trial"] for r in json.loads(capsys.readouterr().out)] == ["crash", "deny"]
+
+
+def test_a_call_from_an_abandoned_attempt_is_not_counted_into_the_retry(kit, capsys):
+    """Enter too early, retry, and the first chat then reaches its hook."""
+    kept = []
+
+    def abandoned(agent):
+        kept.append(agent.entry())
+
+    def late(agent):
+        agent.hook(*kept[0])
+        agent.turn()
+
+    code, _ = kit("--event", "stop", "--trial", "deny", "--json", moves=[abandoned, late], answers=["r", "s"])
+    out = capsys.readouterr()
+    assert code == 1
+    assert "An EARLIER trial's hook ran" in out.err
+    assert json.loads(out.out) == []

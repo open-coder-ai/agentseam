@@ -57,17 +57,28 @@ class TestDriverFromTheRegistry:
 
 
 class TestConformanceOverRecordings:
-    def test_the_committed_recordings_agree_at_every_gate(self):
-        """claude_code and codex_cli hold every trial at all three gates, cursor only some; all match."""
-        cursor = {"pre_tool": {"deny", "transform"}, "prompt_submit": {"deny"}, "stop": {"crash", "deny"}}
+    def test_the_committed_recordings_agree_but_for_one_stricter_crash(self):
+        """claude_code and codex_cli hold every trial at all three gates, the others only some."""
+        partial = {
+            "cursor": {"pre_tool": {"deny", "transform"}, "prompt_submit": {"deny"}, "stop": {"crash", "deny"}},
+            "vscode_copilot": {
+                "pre_tool": {"crash", "deny", "transform"},
+                "prompt_submit": {"crash", "deny"},
+                "stop": {"crash", "deny"},
+            },
+        }
         assert conformance_report.events_recorded() == ["pre_tool", "prompt_submit", "stop"]
         for event in conformance_report.events_recorded():
             rows = conformance_report.compare(event)
-            assert cursor[event] <= {row["trial"] for row in rows}
+            assert all(gates[event] <= {row["trial"] for row in rows} for gates in partial.values())
             for row in rows:
-                expected = ["claude_code", "codex_cli"] + ["cursor"] * (row["trial"] in cursor[event])
-                assert sorted(row["verdicts"]) == expected, (event, row["trial"])
-                assert row["result"]["call"] == conformance.AGREED, (event, row["trial"])
+                trial = row["trial"]
+                expected = ["claude_code", "codex_cli"] + [a for a, g in partial.items() if trial in g[event]]
+                assert sorted(row["verdicts"]) == expected, (event, trial)
+                call = conformance.STRICTER if (event, trial) == ("pre_tool", "crash") else conformance.AGREED
+                assert row["result"]["call"] == call, (event, trial)
+                if call == conformance.STRICTER:
+                    assert row["verdicts"] == {"claude_code": "open", "codex_cli": "open", "vscode_copilot": "closed"}
 
     def test_one_recorded_agent_reads_undecidable_everywhere(self, monkeypatch):
         """One vendor cannot differ from anything."""

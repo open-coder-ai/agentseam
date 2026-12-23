@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from payloads import (  # noqa: E402
@@ -17,6 +19,11 @@ from payloads import (  # noqa: E402
 
 import agentseam as A  # noqa: E402
 from agentseam import Decision  # noqa: E402
+
+#: The live shape (VS Code 1.151.1, 2026-12-23) of a hook registered as `SubagentStart`, values invented.
+CLI_LIVE_SUBAGENT_START = json.loads(
+    (Path(__file__).parent / "fixtures" / "live" / "vscode_copilot_subagent_start.json").read_text(encoding="utf-8")
+)
 
 
 def allow_all(_e):
@@ -231,9 +238,38 @@ def test_both_stop_spellings_parse_to_stop_and_are_claimed():
         assert ev.cwd == "C:\\example\\repo"
 
 
-def test_a_stop_block_answers_both_spellings_in_the_documented_nested_dialect():
-    """Live, a reply carrying BOTH the top-level and nested keys was honoured; which one Copilot
-    reads is not isolated, so the answer keeps the documented nested shape."""
+def test_a_stop_block_answers_both_spellings_at_the_top_level_and_nested():
+    """Live on VS Code 1.151.1, a Copilot session ignored the nested answer alone (2026-12-23)."""
     for raw in (VS_LIVE_STOP, CLI_LIVE_AGENT_STOP):
-        out = A.handle(raw, deny_all)[0]
-        assert json.loads(out)["hookSpecificOutput"]["decision"] == "block"
+        out = json.loads(A.handle(raw, deny_all)[0])
+        assert (out["decision"], out["reason"]) == ("block", "test-deny")
+        assert out["hookSpecificOutput"] == {
+            "hookEventName": "Stop",
+            "decision": "block",
+            "reason": "test-deny",
+        }
+        assert A.handle(raw, allow_all)[0] == ""
+
+
+def test_a_subagent_stop_block_answers_the_same_way():
+    """By analogy with Stop and GitHub's reference; not yet witnessed live."""
+    raw = {"timestamp": "t", "hook_event_name": "SubagentStop", "stop_hook_active": False}
+    out = json.loads(A.handle(raw, deny_all)[0])
+    assert out["decision"] == out["hookSpecificOutput"]["decision"] == "block"
+
+
+def test_the_nameless_camel_case_subagent_start_is_claimed_here_only():
+    assert A.adapters.claimants(CLI_LIVE_SUBAGENT_START) == ["vscode_copilot"]
+    text, code, event, _ = A.handle(CLI_LIVE_SUBAGENT_START, deny_all)
+    assert (event.event, event.session_id, event.cwd) == (
+        A.SUBAGENT_START,
+        CLI_LIVE_SUBAGENT_START["sessionId"],
+        CLI_LIVE_SUBAGENT_START["cwd"],
+    )
+    assert (text, code) == ("", 0)
+
+
+@pytest.mark.parametrize("extra", ({"stopReason": "end_turn"}, {"toolName": "bash"}, {"toolArgs": {}}))
+def test_a_subagents_stop_or_tool_call_is_not_read_as_its_start(extra):
+    raw = dict(CLI_LIVE_SUBAGENT_START, **extra)
+    assert A.adapters.get("vscode_copilot").parse(raw).event != A.SUBAGENT_START

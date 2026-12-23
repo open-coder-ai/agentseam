@@ -54,6 +54,13 @@ OPTIONAL_CLAIM_FIELDS = (
 )
 CLAIM_FIELDS = REQUIRED_CLAIM_FIELDS + OPTIONAL_CLAIM_FIELDS
 
+#: (claim, claimed, measured) where the vendor is stricter than its row: the claim is not exceeded, so
+#: a gate reports it without failing. Every other mismatch, the reverse of these included, fails.
+STRICTER_THAN_CLAIMED = (
+    (CLAIM_FAIL_MODE, FAIL_OPEN, FAIL_CLOSED),
+    (CLAIM_TIMEOUT_FAIL_MODE, FAIL_OPEN, FAIL_CLOSED),
+)
+
 #: The two-value vocabulary `silence_means` and `unknown_verb_means` answer in.
 MEANS_ALLOW = "allow"
 MEANS_REFUSAL_OR_ERROR = "refusal-or-error"

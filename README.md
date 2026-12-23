@@ -156,7 +156,7 @@ to a silent pass-through.
 | Agent | What it enforces | Config file | Verified |
 |---|---|---|---|
 | Claude Code | block + rewrite | `.claude/settings.json` | live-run · 2026-12-21 |
-| VS Code Copilot | block + rewrite | `.github/hooks/*.json` | live-run-partial · 2026-08-28 |
+| VS Code Copilot | block + rewrite | `.github/hooks/*.json` | live-run · 2026-12-23 |
 | Cursor | block + rewrite (all tools, fail-open by default); `stop` returns a follow-up message | `.cursor/hooks.json` | live-run-partial · 2026-12-21 |
 | Gemini CLI | block + rewrite (fail-open); Google is sunsetting it for consumer tiers in favor of Antigravity CLI | `.gemini/settings.json` | vendor-source · 2026-08-28 |
 | OpenAI Codex CLI | block + rewrite (fail-open) | `.codex/hooks.json` | live-run · 2026-12-21 |
@@ -243,7 +243,7 @@ recorded model or the reason there is none; a test pins that the two sets add up
 
 #### Verify a claim against your own agent
 
-The Claude Code and Codex CLI rows rest on a full live run; Cursor and VS Code Copilot each on a partial one. If
+The Claude Code, Codex CLI and VS Code Copilot rows rest on a full live run; Cursor on a partial one. If
 you have another of these agents installed, an hour turns its row from "the vendor says so" into evidence:
 
 ```bash

@@ -9,7 +9,7 @@
       "hookEventName"
     ],
     "mode": "marker",
-    "notes": "Accepted five ways (vscode_copilot.py claims()): (1) a name in EVENT_MAP with the vscode envelope marker timestamp present and turn_id absent -- the only unconditional reject, captured above; (2) any lowercase-first event name in EVENT_MAP (Copilot CLI's own camelCase names), unless permission_mode, model, cursor_version, conversation_id, generation_id or workspace_roots is present -- these only reject payloads that fall through to path (2), not every payload, so they are not listed as unconditional reject_markers; (3) a payload naming no event but carrying toolArgs (Copilot CLI's camelCase input, which has no event name); (4) a memory-tool call carrying tool_input.command; (5) a payload naming no event but carrying stopReason (Copilot's camelCase agentStop, live 2026-09-28), parsed as a stop.",
+    "notes": "Accepted six ways (vscode_copilot.py claims()): (1) a name in EVENT_MAP with the vscode envelope marker timestamp present and turn_id absent -- the only unconditional reject, captured above; (2) any lowercase-first event name in EVENT_MAP (Copilot CLI's own camelCase names), unless permission_mode, model, cursor_version, conversation_id, generation_id or workspace_roots is present -- these only reject payloads that fall through to path (2), not every payload, so they are not listed as unconditional reject_markers; (3) a payload naming no event but carrying toolArgs (Copilot CLI's camelCase input, which has no event name); (4) a memory-tool call carrying tool_input.command; (5) a payload naming no event but carrying stopReason (Copilot's camelCase agentStop, live 2026-09-28), parsed as a stop. (6) a payload naming no event but carrying agentName, sessionId and timestamp, with no tool or stop key (SubagentStart, live 2026-12-23).",
     "reject_markers": [
       "turn_id"
     ]
@@ -35,23 +35,23 @@
   },
   "evidence": {
     "claims": {
-      "basis": "live-run-partial",
-      "date": "2026-09-28",
+      "basis": "live-run",
+      "date": "2026-12-23",
       "test": "tests/test_examples.py::test_each_payload_is_claimed_by_its_own_adapter"
     },
     "config_path": {
-      "basis": "live-run-partial",
-      "date": "2026-09-28",
+      "basis": "live-run",
+      "date": "2026-12-23",
       "test": "tests/test_vendor_config.py::test_config_path_agrees_with_matrix"
     },
     "events": {
-      "basis": "live-run-partial",
-      "date": "2026-09-28",
+      "basis": "live-run",
+      "date": "2026-12-23",
       "test": "tests/test_examples.py::test_each_payload_parses_to_the_event_it_is_filed_under"
     },
     "family": {
-      "basis": "live-run-partial",
-      "date": "2026-09-28",
+      "basis": "live-run",
+      "date": "2026-12-23",
       "test": "tests/test_golden_fixtures.py::test_wire_output_matches_the_frozen_fixture"
     },
     "fields": {
@@ -60,8 +60,8 @@
       "test": "tests/test_adapter_vscode_copilot.py::test_copilot_cli_tool_args_reach_the_policy_as_object_or_json_text"
     },
     "hook_entry": {
-      "basis": "live-run-partial",
-      "date": "2026-09-28",
+      "basis": "live-run",
+      "date": "2026-12-23",
       "test": "tests/test_golden_fixtures.py::test_hook_config_matches_the_frozen_fixture_on_both_matcher_paths"
     },
     "loads_claude_plugins": {
@@ -75,8 +75,8 @@
       "test": "tests/test_vendor_lookups.py::test_shell_tools_are_recorded_only_where_established"
     },
     "verdicts": {
-      "basis": "live-run-partial",
-      "date": "2026-09-28",
+      "basis": "live-run",
+      "date": "2026-12-23",
       "test": "tests/test_golden_fixtures.py::test_wire_output_matches_the_frozen_fixture"
     }
   },

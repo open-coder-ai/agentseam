@@ -218,7 +218,7 @@ _CLAIMS = {
         "accept_markers": ["timestamp"],
         "reject_markers": ["turn_id"],
         "notes": (
-            "Accepted five ways (vscode_copilot.py claims()): (1) a name in EVENT_MAP with the "
+            "Accepted six ways (vscode_copilot.py claims()): (1) a name in EVENT_MAP with the "
             "vscode envelope marker timestamp present and turn_id absent -- the only "
             "unconditional reject, captured above; (2) any lowercase-first event name in "
             "EVENT_MAP (Copilot CLI's own camelCase names), unless permission_mode, model, "
@@ -228,6 +228,8 @@ _CLAIMS = {
             "event but carrying toolArgs (Copilot CLI's camelCase input, which has no event "
             "name); (4) a memory-tool call carrying tool_input.command; (5) a payload naming no event "
             "but carrying stopReason (Copilot's camelCase agentStop, live 2026-09-28), parsed as a stop."
+            " (6) a payload naming no event but carrying agentName, sessionId and timestamp, with no"
+            " tool or stop key (SubagentStart, live 2026-12-23)."
         ),
     },
 }

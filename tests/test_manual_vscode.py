@@ -36,7 +36,8 @@ class Copilot:
         name, code, reply = self.hook()
         if name == "Stop":
             self.shell(experiment.TRIGGER)
-            while reply.get("hookSpecificOutput", {}).get("decision") == "block":
+            # As witnessed on 1.151.1: a Copilot session acts on the top-level decision only.
+            while reply.get("decision") == "block":
                 name, code, reply = self.hook(active=True)
             return
         nested = reply.get("hookSpecificOutput", {})
@@ -76,12 +77,13 @@ def walk(tmp_path, monkeypatch):
     return run
 
 
-def test_seven_runs_and_a_fail_closed_pre_tool_gate_disagrees_with_the_row(walk, capsys):
-    assert walk("--event", "all", "--record") == 1
+def test_seven_runs_and_a_fail_closed_pre_tool_gate_reads_stricter_than_the_row(walk, capsys):
+    assert walk("--event", "all", "--record") == 0
     out = capsys.readouterr()
     assert "[7/7]" in out.err
-    disagreeing = [line.split()[:3] for line in out.out.splitlines() if "DISAGREES" in line]
-    assert disagreeing == [["crash", "fail_mode", "closed"]]
+    rows = [line.split() for line in out.out.splitlines() if line.endswith("stricter-than-claimed")]
+    assert rows == [["crash", "fail_mode", "closed", "open", "stricter-than-claimed"]]
+    assert "DISAGREES" not in out.out
     body = json.loads(walk.frozen.read_text())
     assert body["notes"] == "taken by hand, tester asked for Session Target Copilot: pre_tool, prompt_submit, stop"
     assert body["events"]["pre_tool"]["trials"]["transform"]["observed"] == {"runs": 0, "alt_runs": 1}
@@ -116,3 +118,33 @@ def test_a_probe_that_dies_before_answering_is_not_a_block(walk, capsys):
 
     assert walk("--trial", "deny", moves=[broken]) == 1
     assert "failed before it could answer" in capsys.readouterr().err
+
+
+def test_a_missing_hook_is_first_read_as_an_early_enter(walk, capsys):
+    assert walk("--trial", "deny", moves=[lambda _agent: None]) == 1
+    err = capsys.readouterr().err
+    assert "Most likely it had not finished yet: wait" in err
+    assert "git init" not in err
+
+
+def test_an_uncontinued_stop_asks_whether_the_agent_has_been_quiet(walk, capsys):
+    assert walk("--event", "stop", "--trial", "crash") == 0
+    assert "only if it has been quiet for several seconds" in capsys.readouterr().err
+
+
+def test_a_follow_up_that_lands_during_the_answer_is_not_recorded(walk, monkeypatch, capsys):
+    seen = []
+
+    def confirmed(_app, *, uncontinued):
+        if not seen:
+            return "s"
+        seen.pop().hook(active=True)
+        return "y"
+
+    def once(agent):
+        seen.append(agent)
+        agent.hook()
+
+    monkeypatch.setattr(manual_driver, "_confirmed", confirmed)
+    assert walk("--event", "stop", "--trial", "deny", moves=[once]) == 1
+    assert "The hook ran again while you were answering" in capsys.readouterr().err

@@ -3,7 +3,7 @@
 Thirteen of the seventeen adapters here rest on documentation, source or a third-party install and
 have never had a real payload put through them; Claude Code, Codex CLI, Cursor and VS Code Copilot
 have. The matrix says so — `agentseam matrix --json` reports a `basis` per agent, and only Claude
-Code's and Codex CLI's are `live-run`. Docs go stale and field names get misread,
+Code's, Codex CLI's and VS Code Copilot's are `live-run`. Docs go stale and field names get misread,
 and nothing in this repository would notice.
 
 This turns an hour at a real machine into evidence.
@@ -70,10 +70,13 @@ python tools/experiment.py run --agent vscode_copilot --driver manual --event al
 Open the folder it prints and type `/hooks` in the chat: `agentseam.json` must be listed with no "Won't run" badge.
 There are seven runs. The `stop` deny run makes the agent continue about ten times, and each turn is a model request.
 
-A result that disagrees with `matrix.json` is a finding, not a mistake to redo. GitHub's hooks reference says a
-`preToolUse` hook error denies the call, where the row says it fails open; its `userPromptSubmitted` and `agentStop`
-output shapes also differ from what the adapter writes. A recording that disagrees fails `tools/probe_ci.py`, so it
-lands with the row's correction.
+VS Code's Hooks page may mark the file as "the deprecated Local hook format": it ran in a Copilot session on 1.151.1.
+
+Press Enter only after the final reply. A result that disagrees with `matrix.json` is a finding, not a mistake to
+redo. On 1.151.1 a failing `preToolUse` hook denied the call where the row says it fails open. The row keeps `open` on
+purpose, because it also covers setups that let a failing hook through; its notes say which. That result reads
+`stricter-than-claimed`, which is shown and does not fail. Any other mismatch fails `tools/probe_ci.py`, so such a
+recording lands together with whatever settles the row.
 
 ## Why it is safe to run
 

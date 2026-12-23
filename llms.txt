@@ -13,7 +13,7 @@ explicit capability matrix that states what each agent can *actually* enforce â€
 The matrix (`src/agentseam/matrix.py`) covers 27 agents by 13 events: 351 cells, of which 229
 are `none`, 74 `detect`, 46 `best-effort`, 2 `enforceable` and 0 `enforced`. A matrix row is
 only claimed when a `verified: {version, date, method}` record backs it; 21 of the 27 agents
-rest on vendor documentation, 2 on a live run, 2 on a partial live run, 1 on the vendor's
+rest on vendor documentation, 3 on a live run, 1 on a partial live run, 1 on the vendor's
 source and 1 on a third-party install, and each is marked as such.
 
 License: Apache-2.0. Status: pre-1.0 â€” the CLI surface, manifest schema, and compiled

@@ -157,19 +157,19 @@
         },
         "ask": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"Stop\", \"decision\": \"block\", \"reason\": \"confirm (confirmation requested; this event cannot prompt, so it blocks)\"}}"
+          "stdout": "{\"decision\": \"block\", \"reason\": \"confirm (confirmation requested; this event cannot prompt, so it blocks)\", \"hookSpecificOutput\": {\"decision\": \"block\", \"reason\": \"confirm (confirmation requested; this event cannot prompt, so it blocks)\", \"hookEventName\": \"Stop\"}}"
         },
         "deny": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"Stop\", \"decision\": \"block\", \"reason\": \"policy\"}}"
+          "stdout": "{\"decision\": \"block\", \"reason\": \"policy\", \"hookSpecificOutput\": {\"decision\": \"block\", \"reason\": \"policy\", \"hookEventName\": \"Stop\"}}"
         },
         "rewrite": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"Stop\", \"decision\": \"block\", \"reason\": \"redacted (confirmation requested; this event cannot prompt, so it blocks)\"}}"
+          "stdout": "{\"decision\": \"block\", \"reason\": \"redacted (confirmation requested; this event cannot prompt, so it blocks)\", \"hookSpecificOutput\": {\"decision\": \"block\", \"reason\": \"redacted (confirmation requested; this event cannot prompt, so it blocks)\", \"hookEventName\": \"Stop\"}}"
         },
         "rewrite-without-input": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"Stop\", \"decision\": \"block\", \"reason\": \"needs change (confirmation requested; this event cannot prompt, so it blocks)\"}}"
+          "stdout": "{\"decision\": \"block\", \"reason\": \"needs change (confirmation requested; this event cannot prompt, so it blocks)\", \"hookSpecificOutput\": {\"decision\": \"block\", \"reason\": \"needs change (confirmation requested; this event cannot prompt, so it blocks)\", \"hookEventName\": \"Stop\"}}"
         },
         "vouch": {
           "exit": 0,
@@ -226,19 +226,19 @@
         },
         "ask": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"SubagentStop\", \"decision\": \"block\", \"reason\": \"confirm (confirmation requested; this event cannot prompt, so it blocks)\"}}"
+          "stdout": "{\"decision\": \"block\", \"reason\": \"confirm (confirmation requested; this event cannot prompt, so it blocks)\", \"hookSpecificOutput\": {\"decision\": \"block\", \"reason\": \"confirm (confirmation requested; this event cannot prompt, so it blocks)\", \"hookEventName\": \"SubagentStop\"}}"
         },
         "deny": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"SubagentStop\", \"decision\": \"block\", \"reason\": \"policy\"}}"
+          "stdout": "{\"decision\": \"block\", \"reason\": \"policy\", \"hookSpecificOutput\": {\"decision\": \"block\", \"reason\": \"policy\", \"hookEventName\": \"SubagentStop\"}}"
         },
         "rewrite": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"SubagentStop\", \"decision\": \"block\", \"reason\": \"redacted (confirmation requested; this event cannot prompt, so it blocks)\"}}"
+          "stdout": "{\"decision\": \"block\", \"reason\": \"redacted (confirmation requested; this event cannot prompt, so it blocks)\", \"hookSpecificOutput\": {\"decision\": \"block\", \"reason\": \"redacted (confirmation requested; this event cannot prompt, so it blocks)\", \"hookEventName\": \"SubagentStop\"}}"
         },
         "rewrite-without-input": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"SubagentStop\", \"decision\": \"block\", \"reason\": \"needs change (confirmation requested; this event cannot prompt, so it blocks)\"}}"
+          "stdout": "{\"decision\": \"block\", \"reason\": \"needs change (confirmation requested; this event cannot prompt, so it blocks)\", \"hookSpecificOutput\": {\"decision\": \"block\", \"reason\": \"needs change (confirmation requested; this event cannot prompt, so it blocks)\", \"hookEventName\": \"SubagentStop\"}}"
         },
         "vouch": {
           "exit": 0,

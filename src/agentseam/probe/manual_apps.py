@@ -23,7 +23,8 @@ APPS = {
             "running. Restart Cursor, reopen the folder, then retry. Nothing was measured.",
         ),
         "never_ran": (
-            "The hook never ran, so nothing was measured. The usual cause: the chat ran in another",
+            "The hook never ran, so nothing was measured. Most likely it had not finished yet: wait",
+            "for the final reply, then retry. If it had finished, perhaps the chat ran in another",
             "project. Check which folder the new chat is using, as the previous project may still be",
             "selected. It must be %s, and trusted.",
         ),
@@ -47,9 +48,10 @@ APPS = {
             "running. Run Developer: Reload Window, then retry. Nothing was measured.",
         ),
         "never_ran": (
-            "The hook never ran, so nothing was measured. Check that the chat is in %s,",
+            "The hook never ran, so nothing was measured. Most likely it had not finished yet: wait",
+            "for the final reply, then retry. If it had finished, check that the chat is in %s,",
             "that Session Target is Copilot, that the folder is trusted, that the chat.useHooks setting",
-            'is not false, and that /hooks shows no "Won\'t run". If all are right, run `git init` there.',
+            'is not false, and that /hooks shows no "Won\'t run".',
         ),
         "notes": "taken by hand, tester asked for Session Target Copilot: %s",
         #: Its Stop payload says `stop_hook_active`, so a doubled hook can be told from a refusal.

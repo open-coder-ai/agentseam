@@ -18,6 +18,14 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is unchanged: `doctor` exits 1 for a row older than 90 days.
 
 ### Changed
+- **VS Code Copilot is re-witnessed at 1.151.1** (Copilot session, Windows, 2026-12-23). The gate trials were driven by
+  hand and all seven mapped events were seen to fire, so the row is now `live-run`. A `preToolUse` hook that ran and
+  exited 1 denied the call; `pre_tool` still claims fail open, for the setups that let it through. Refusals at
+  `PostToolUse` and `SubagentStop` were not tried and now rest on `vendor-source`. No block, rewrite or fail-mode claim
+  changed.
+- **A vendor stricter than its row no longer fails the probe gates.** `fail_mode` or `timeout_fail_mode` claimed `open`
+  and measured `closed` reads `stricter-than-claimed` in `probe run`, `probe conformance` and `tools/probe_ci.py`: shown
+  and counted, not failed. The reverse, and every other mismatch, still fails.
 - **The probe's Cursor hook command is written for PowerShell on Windows**, where the earlier quoted interpreter path
   is not a command, so the hook would not have run. The `timeout` trial now sets a 5 s hook timeout for Cursor too.
 - **`agentseam probe run --driver harness` uses its own Codex command line** (`probe_argv` in `harness.json`), adding
@@ -45,6 +53,15 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **VS Code Copilot: a `Stop` refusal is honoured in a Copilot session.** The adapter now answers `decision` and `reason`
+  at the top level as well as inside `hookSpecificOutput`; VS Code 1.151.1 ignored the nested answer alone (live,
+  2026-12-23). `SubagentStop` answers the same way, by analogy and GitHub's reference; that one is untested.
+- **VS Code Copilot: the camelCase, nameless `SubagentStart` payload is claimed and parsed** as `subagent_start`.
+- **`--driver manual` wording and stop checks.** A missing hook is first put down to pressing Enter too early, the
+  `git init` hint is gone, and an uncontinued `Stop` asks that the agent has been quiet; a hook that runs while you
+  answer voids the run.
+- **A retried `--driver manual` trial gets its own probe**, so a call from the abandoned chat is reported as an earlier
+  trial's instead of being counted into the new attempt.
 - **A replayed `probe run` without `--trial` takes only the trials the recording holds**; a partial recording used to
   end in `NoRecording`.
 - **The probe can measure Codex CLI 0.179.0.** `--driver harness` never reached the hook. The `timeout` trial now caps
