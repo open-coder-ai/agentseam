@@ -83,6 +83,18 @@ _CLI_KEYS = (_CLI_ARGS, "toolName", "sessionId")
 #: (epoch ms), cwd, transcriptPath, stopReason, stop_hook_active} and no event name either.
 _CLI_STOP = "stopReason"
 
+#: `SubagentStart` arrives camelCase and nameless even when registered under that name (live
+#: capture, VS Code 1.151.1, 2026-12-23): {sessionId, timestamp, agentName, ...}.
+_CLI_AGENT = "agentName"
+_CLI_NOT_SUBAGENT_START = (_CLI_ARGS, _CLI_RESULT, _CLI_STOP, "toolName")
+
+
+def _is_subagent_start(raw):
+    """True for the nameless subagent start; a subagent's tool call or stop carries more."""
+    if not all(key in raw for key in (_CLI_AGENT, "sessionId", _VSCODE_ENVELOPE)):
+        return False
+    return not any(key in raw for key in _CLI_NOT_SUBAGENT_START)
+
 
 def _name(raw):
     """The payload's own event name as text; None when it names none, UNKNOWN when the
@@ -109,7 +121,7 @@ def _envelope(raw, name):
 
 def _cli_shaped(raw):
     """A CLI call may omit toolArgs; unclaimed, it would pass unseen as "unrecognized"."""
-    if _CLI_ARGS in raw or _CLI_STOP in raw:
+    if _CLI_ARGS in raw or _CLI_STOP in raw or _is_subagent_start(raw):
         return True
     return "toolName" in raw and ("sessionId" in raw or _VSCODE_ENVELOPE in raw)
 

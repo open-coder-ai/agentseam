@@ -70,10 +70,9 @@ python tools/experiment.py run --agent vscode_copilot --driver manual --event al
 Open the folder it prints and type `/hooks` in the chat: `agentseam.json` must be listed with no "Won't run" badge.
 There are seven runs. The `stop` deny run makes the agent continue about ten times, and each turn is a model request.
 
-A result that disagrees with `matrix.json` is a finding, not a mistake to redo. GitHub's hooks reference says a
-`preToolUse` hook error denies the call, where the row says it fails open; its `userPromptSubmitted` and `agentStop`
-output shapes also differ from what the adapter writes. A recording that disagrees fails `tools/probe_ci.py`, so it
-lands with the row's correction.
+Press Enter only after the final reply. A result that disagrees with `matrix.json` is a finding, not a mistake to
+redo: on 1.151.1 a failing `preToolUse` hook denied the call, where the row says it fails open. A recording that
+disagrees fails `tools/probe_ci.py`, so it lands together with whatever settles the row.
 
 ## Why it is safe to run
 

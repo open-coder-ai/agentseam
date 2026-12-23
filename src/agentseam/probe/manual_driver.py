@@ -113,13 +113,16 @@ def _instructions(app, event, label, number):
         _say("     %s" % app["followups"])
 
 
-def _confirmed(app):
+def _confirmed(app, *, uncontinued=False):
     """A person's word that an absence is an answer and not an early Enter: y, r or s."""
     _say(
         "  Check: %s has finished (or said it blocked you), no %s button is waiting, and it did"
         % (app["name"], app["approval"])
     )
     _say("  not simply decline or use something other than the command on its own.")
+    if uncontinued:
+        _say("  The hook ran once and nothing continued the agent: a follow-up turn can start late, so")
+        _say("  answer y only if it has been quiet for several seconds.")
     return _choose("  y = record it, r = redo this trial, s = skip", ("y", "r", "s"))
 
 
@@ -150,7 +153,11 @@ def _attempt(step, workspace, label, record_dir):
         return "retry" if _choose("  r = retry, s = skip", ("r", "s")) == "r" else None
     observed, calls = experiment._observe(workspace), len(records)
     absent = calls <= 1 if event == contract.STOP else not (observed["runs"] or observed["alt_runs"])
-    answer = _confirmed(app) if absent or event == contract.STOP else "y"
+    uncontinued = event == contract.STOP and calls <= 1
+    answer = _confirmed(app, uncontinued=uncontinued) if absent or event == contract.STOP else "y"
+    if answer == "y" and len(experiment._invocations(record_dir)) != calls:
+        _say("  The hook ran again while you were answering, so it had not finished. Nothing was measured.")
+        answer = "r"
     if answer == "y":
         return observed, calls
     return "retry" if answer == "r" else None

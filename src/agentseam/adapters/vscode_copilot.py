@@ -29,6 +29,7 @@ from ._copilot_claims import (  # noqa: F401 (claims is this adapter's interface
     EVENT_KEYS,
     EVENT_MAP,
     MEMORY_TOOLS,
+    _is_subagent_start,
     _name,
     claims,
     is_cli_native,
@@ -59,9 +60,11 @@ def _cli_output(raw):
 
 
 def _implied_name(raw):
-    """The event a payload with no name of its own is: agentStop, postToolUse, else preToolUse."""
+    """The event a nameless payload is: agentStop, SubagentStart, postToolUse, else preToolUse."""
     if _CLI_STOP in raw and _CLI_ARGS not in raw:
         return "agentStop"
+    if _is_subagent_start(raw):
+        return "SubagentStart"
     return "postToolUse" if _CLI_RESULT in raw else "preToolUse"
 
 
@@ -105,7 +108,7 @@ def is_memory_write(event):
 
 _TOP_LEVEL_BLOCK = (PROMPT_SUBMIT, POST_TOOL)
 
-_NESTED_BLOCK = (STOP, SUBAGENT_STOP)
+_STOP_BLOCK = (STOP, SUBAGENT_STOP)
 
 
 def _echoed_name(event):
@@ -136,11 +139,12 @@ def _top_level_block_body(decision):
     return {"decision": "block", "reason": _refusal_reason(decision)}
 
 
-def _nested_block_body(decision, event):
-    if decision.outcome in (ALLOW, VOUCH):
+def _stop_block_body(decision, event):
+    """Both spellings: the Local harness reads the nested one, the Copilot one the top-level."""
+    body = _top_level_block_body(decision)
+    if body is None:
         return None
-    out = {"hookEventName": _echoed_name(event), "decision": "block", "reason": _refusal_reason(decision)}
-    return {"hookSpecificOutput": out}
+    return dict(body, hookSpecificOutput=dict(body, hookEventName=_echoed_name(event)))
 
 
 def _pre_tool_out(decision, event):
@@ -189,8 +193,8 @@ def respond(decision, event):
         body = _top_level_block_body(decision)
         return ("", 0) if body is None else (_json.dumps(body), 0)
 
-    if event.event in _NESTED_BLOCK:
-        body = _nested_block_body(decision, event)
+    if event.event in _STOP_BLOCK:
+        body = _stop_block_body(decision, event)
         return ("", 0) if body is None else (_json.dumps(body), 0)
 
     if event.event != PRE_TOOL or decision.outcome == ALLOW:

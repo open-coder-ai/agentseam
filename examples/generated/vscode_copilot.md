@@ -314,7 +314,7 @@ event    = stop
 A `Decision.deny()` here produces:
 
 ```json
-{"hookSpecificOutput": {"hookEventName": "Stop", "decision": "block", "reason": "policy violation"}}
+{"decision": "block", "reason": "policy violation", "hookSpecificOutput": {"decision": "block", "reason": "policy violation", "hookEventName": "Stop"}}
 ```
 
 Exit code: `0`
@@ -373,7 +373,7 @@ event    = subagent_stop
 A `Decision.deny()` here produces:
 
 ```json
-{"hookSpecificOutput": {"hookEventName": "SubagentStop", "decision": "block", "reason": "policy violation"}}
+{"decision": "block", "reason": "policy violation", "hookSpecificOutput": {"decision": "block", "reason": "policy violation", "hookEventName": "SubagentStop"}}
 ```
 
 Exit code: `0`

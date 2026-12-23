@@ -45,6 +45,13 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **VS Code Copilot: a `Stop` refusal is honoured in a Copilot session.** The adapter now answers `decision` and `reason`
+  at the top level as well as inside `hookSpecificOutput`; VS Code 1.151.1 ignored the nested answer alone (live,
+  2026-12-23). `SubagentStop` answers the same way, by analogy and GitHub's reference; that one is untested.
+- **VS Code Copilot: the camelCase, nameless `SubagentStart` payload is claimed and parsed** as `subagent_start`.
+- **`--driver manual` wording and stop checks.** A missing hook is first put down to pressing Enter too early, the
+  `git init` hint is gone, and an uncontinued `Stop` asks that the agent has been quiet; a hook that runs while you
+  answer voids the run.
 - **A replayed `probe run` without `--trial` takes only the trials the recording holds**; a partial recording used to
   end in `NoRecording`.
 - **The probe can measure Codex CLI 0.179.0.** `--driver harness` never reached the hook. The `timeout` trial now caps
