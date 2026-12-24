@@ -45,9 +45,9 @@ Claude Code's 600 s default and so did not measure a timeout. What remains open:
    `cursor` has been through some of them (at `3.35.11`, Windows, Agents Window): `deny` at all
    three gates, `transform` at `pre_tool`, `crash` at `stop`, and, outside the recording, `crash`
    with and without `failClosed` at `pre_tool` and `prompt_submit`. Open there: `silence`,
-   `timeout`, `unknown`, `escalate`, `allow`, rewrite at `prompt_submit`, the editor's side panel
-   and other platforms. `sessionEnd` did not fire even after the app was fully closed, and
-   `subagentStart`/`subagentStop` did not fire although a subagent ran.
+   `timeout`, `unknown`, `escalate`, `allow`, rewrite at `prompt_submit`, any gate trial in the
+   editor's side panel, and other platforms. `sessionEnd`, `subagentStart` and `subagentStop` did
+   not fire in the Agents Window, but did in the side-panel chat at `3.36.4`.
    `vscode_copilot` has been through `deny` at all three gates, `crash` at all three (at
    `pre_tool` it blocked, stricter than the row) and `transform` at `pre_tool`. Open there:
    `silence`, `timeout`, `unknown`, `escalate`, `allow`, refusals at `post_tool` and

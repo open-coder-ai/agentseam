@@ -175,7 +175,7 @@ def test_only_rows_actually_observed_claim_a_live_run():
     from agentseam.matrix import BASIS_INHERITED, BASIS_LIVE, basis
 
     live = sorted(a for a in A.MATRIX if basis(a) == BASIS_LIVE)
-    assert live == ["claude_code", "codex_cli", "vscode_copilot"]
+    assert live == ["claude_code", "codex_cli", "cursor", "vscode_copilot"]
     for agent in A.MATRIX:
         if basis(agent) == BASIS_INHERITED:
             assert agent not in A.adapters.ADAPTERS, agent
@@ -186,7 +186,9 @@ def test_a_partial_live_run_says_which_events_it_actually_saw():
     from agentseam.matrix import BASIS_LIVE_PARTIAL, basis, observed
 
     partial = [a for a in A.MATRIX if basis(a) == BASIS_LIVE_PARTIAL]
-    assert partial, "the term exists; a row should be using it or it should be removed"
+    claims = [e for row in A.MATRIX.values() for cell in row["events"].values() for e in cell["evidence"].values()]
+    in_use = partial or any(e["basis"] == BASIS_LIVE_PARTIAL for e in claims)
+    assert in_use, "the term exists; a row or a claim should be using it or it should be removed"
     for agent in partial:
         assert observed(agent), "%s claims a partial live run but names no observed event" % agent
 

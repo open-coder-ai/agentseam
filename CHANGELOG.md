@@ -61,6 +61,9 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   by hand and all seven asserted claims agree; eight events were seen to fire. `sessionEnd`, `subagentStart` and
   `subagentStop` did not fire, so their evidence is not refreshed, and the row stays `live-run-partial`. The editor's
   side panel was not tested. No block, rewrite or fail-mode claim changed.
+- **Cursor's `sessionEnd`, `subagentStart` and `subagentStop` are re-witnessed at 3.36.4** (editor side-panel chat,
+  Windows, 2026-12-24), so every claimed event has been seen to fire and the row is now `live-run`. They did not fire
+  in the Agents Window at 3.35.11, and `sessionStart` did not fire in this run. No claim changed.
 - **The manual probe names the usual reason a hook never runs:** Cursor may still have the previous project selected.
   Its retry-or-skip question now asks again on any answer other than `r` or `s`.
 
