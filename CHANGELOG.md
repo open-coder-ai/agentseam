@@ -20,7 +20,8 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - **VS Code Copilot: a `PreToolUse` verdict is also sent at the top level** (`permissionDecision`,
   `permissionDecisionReason`, `modifiedArgs` for a rewrite), where GitHub's hooks reference documents it. The nested
-  `hookSpecificOutput` stays for the Local harness. Not yet re-run on VS Code.
+  `hookSpecificOutput` stays for the Local harness. With both sent, a deny blocked and a rewrite ran in a Copilot
+  session at 1.151.1 (Windows, 2026-12-24).
 - **VS Code Copilot: the installed file says `"version": 1`.** Files written before keep working and gain it on the
   next install. An uninstall that empties the file now leaves `{"version": 1}`.
 - **VS Code Copilot: more nameless camelCase payloads are read by their fields**: `userPromptSubmitted`, `sessionStart`,
