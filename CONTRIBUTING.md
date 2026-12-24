@@ -134,12 +134,13 @@ days ago" is more useful than one that silently implies it is current.
 ### When a drift issue names your agent
 
 A weekly check (`tools/watch_versions.py`) keeps one issue per agent, titled `evidence:
-<agent> — re-witness wanted`, while a measured claim is out of date: the agent has shipped
-since the evidence was taken, or the evidence is more than 90 days old. The check updates the
-issue in place and closes it once every measured event has been compared with the current
-release and found current. An agent with no release feed has nothing to compare, so its issue
-closes once every measured event has evidence within 90 days. A feed that cannot be reached
-closes nothing.
+<agent> — re-witness wanted`, while a measured claim is out of date: the evidence is more than
+90 days old, or the agent has shipped since and either the evidence is more than 30 days old or
+the major version changed. Within that 30-day grace the table still says `drifted`, but no issue
+asks for work. The check updates the issue in place and closes it once every measured event has
+been compared with the current release and is current or within the grace. An agent with no
+release feed has nothing to compare, so its issue closes once every measured event has evidence
+within 90 days. A feed that cannot be reached closes nothing.
 
 The issue is a work order for whoever has the agent installed, and lists the events and
 commands. Work from a clone (`pip install -e .`). For the gate events (`prompt_submit`,

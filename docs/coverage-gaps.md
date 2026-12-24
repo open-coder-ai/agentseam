@@ -61,7 +61,8 @@ Claude Code's 600 s default and so did not measure a timeout. What remains open:
    and MXC sandboxes, `onFailure`, the unmapped `PermissionRequest` and `PostCompact`, blocking
    outside the three gates, and an `apply_patch` payload.
 5. **Each new `claude_code` or `codex_cli` build.** `tools/watch_versions.py` is what notices a
-   ship; a recording is only evidence for the version it names.
+   ship; a recording is only evidence for the version it names. It asks for a new one only once the
+   evidence is more than 30 days old, or at once for a new major version.
 
 ## Close one gap
 

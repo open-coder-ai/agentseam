@@ -7,8 +7,8 @@ name: Evidence staleness
 # Linux only, no agent installs, no licences, no credentials beyond the default token.
 on:
   schedule:
-    # Weekly. Vendor release cadences are measured in days, so daily would mostly rewrite
-    # the same issue; anything slower and a drifted row sits unflagged for a sprint.
+    # Weekly. Vendors ship every day or two, so a drifted row asks for new evidence only
+    # once it is past a grace (tools/drift_grace.py); a weekly look is enough to catch that.
     - cron: "17 6 * * 1"
   workflow_dispatch:
   pull_request:
@@ -23,6 +23,8 @@ on:
       - "tools/recorded_driver.py"
       - "tools/watch_versions.py"
       - "tools/drift_issues.py"
+      - "tools/drift_body.py"
+      - "tools/drift_grace.py"
 
 permissions:
   contents: read
@@ -85,7 +87,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Open, update or close the one tracking issue per agent (drifted or stale)
+      - name: Open, update or close the one tracking issue per agent (past the drift grace, or stale)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

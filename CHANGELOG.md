@@ -36,6 +36,10 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   closes the issue once every measured row is current or, for an agent with no release feed, within 90 days; an
   unreachable feed closes nothing. The instructions work from a clone: `agentseam probe run` for the gate events, the
   capture kit for the rest.
+- **The staleness watcher gives a new release a 30-day grace.** A drifted row asks for new evidence only when its
+  evidence is more than 30 days old or the major version changed, and a tracking issue closes once every measured row
+  is current or within the grace. The table still says `drifted` and shows the days left, `--json` adds
+  `grace_days_left`, and exit codes, `doctor`, `matrix` and the published levels are unchanged.
 - **Claude Code is re-witnessed at 2.1.354** (Linux, 2026-12-21). All 24 gate trials match 2.1.275, and twelve events
   were seen to fire. The nine outside the gates are now `live-run-partial`, because only payload recognition was
   checked there. No block, rewrite or fail-mode claim changed.

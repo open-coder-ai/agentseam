@@ -30,7 +30,7 @@ FIXTURE_ROWS = [
         "verdict": "drifted",
         "recorded_version": "2.1.247",
         "current_version": "2.1.263",
-        "age_days": 10,
+        "age_days": 40,
     },
     {
         "agent": "claude_code",
@@ -38,7 +38,7 @@ FIXTURE_ROWS = [
         "verdict": "drifted",
         "recorded_version": "2.1.247",
         "current_version": "2.1.263",
-        "age_days": 10,
+        "age_days": 40,
     },
     {
         "agent": "cursor",
