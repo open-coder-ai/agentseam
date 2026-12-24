@@ -71,6 +71,9 @@ Open the folder it prints and type `/hooks` in the chat: `agentseam.json` must b
 There are seven runs. The `stop` deny run makes the agent continue about ten times, and each turn is a model request.
 
 VS Code's Hooks page may mark the file as "the deprecated Local hook format": it ran in a Copilot session on 1.151.1.
+The mark follows from the PascalCase event names, which GitHub's hooks reference documents as its VS Code compatible
+format; what VS Code removes in February 2027 is the Local harness, and its migration guide calls the mark a
+compatibility risk, not proof that a hook is broken.
 
 Press Enter only after the final reply. A result that disagrees with `matrix.json` is a finding, not a mistake to
 redo. On 1.151.1 a failing `preToolUse` hook denied the call where the row says it fails open. The row keeps `open` on

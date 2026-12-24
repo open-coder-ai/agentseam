@@ -25,13 +25,12 @@ from ._copilot_claims import (  # noqa: F401 (claims is this adapter's interface
     # with the rest of the identification side in _copilot_claims and re-exported here)
     _CLI_ARGS,
     _CLI_RESULT,
-    _CLI_STOP,
     EVENT_KEYS,
     EVENT_MAP,
     MEMORY_TOOLS,
-    _is_subagent_start,
     _name,
     claims,
+    implied_name,
     is_cli_native,
 )
 from ._windows import powershell_command
@@ -59,15 +58,6 @@ def _cli_output(raw):
     return None
 
 
-def _implied_name(raw):
-    """The event a nameless payload is: agentStop, SubagentStart, postToolUse, else preToolUse."""
-    if _CLI_STOP in raw and _CLI_ARGS not in raw:
-        return "agentStop"
-    if _is_subagent_start(raw):
-        return "SubagentStart"
-    return "postToolUse" if _CLI_RESULT in raw else "preToolUse"
-
-
 def parse(raw):
     if not isinstance(raw, dict):
         return Event(AGENT, UNKNOWN, raw=raw)
@@ -83,7 +73,7 @@ def parse(raw):
     else:
         path = single_target((ti.get("filePath"), ti.get("file_path"), ti.get("path")))
         content = joined_text((ti.get("content"), ti.get("newText"), ti.get("new_str"), ti.get("file_text")))
-    name = _name(raw) or _implied_name(raw)
+    name = _name(raw) or implied_name(raw) or "preToolUse"
     return Event(
         AGENT,
         EVENT_MAP.get(name, UNKNOWN),
@@ -170,8 +160,17 @@ def _pre_tool_out(decision, event):
     return out
 
 
+def _pre_tool_body(decision, event):
+    """The verdict twice: top-level as GitHub documents it, nested as the Local harness reads it."""
+    nested = _pre_tool_out(decision, event)
+    body = {key: nested[key] for key in ("permissionDecision", _PERMISSION_DECISION_REASON) if key in nested}
+    if "updatedInput" in nested:
+        body["modifiedArgs"] = nested["updatedInput"]
+    return dict(body, hookSpecificOutput=nested)
+
+
 def _cli_pre_tool_out(decision):
-    """The CLI's documented top-level answer; it has no input rewrite, so a rewrite blocks."""
+    """The answer to a camelCase payload. `modifiedArgs` is unwitnessed there, so a rewrite blocks."""
     if decision.outcome == VOUCH:
         out = {"permissionDecision": "allow"}
         if decision.reason:
@@ -203,7 +202,7 @@ def respond(decision, event):
     if is_cli_native(event.raw):
         return _json.dumps(_cli_pre_tool_out(decision)), 0
 
-    return _json.dumps({"hookSpecificOutput": _pre_tool_out(decision, event)}), 0
+    return _json.dumps(_pre_tool_body(decision, event)), 0
 
 
 REVERSE_EVENT_MAP = {
@@ -228,7 +227,7 @@ def hook_config(canonical_events, command, matcher=None):  # noqa: ARG001 (every
             windows = powershell_command(command)
             entry = {"type": "command", "command": command, "bash": command, "powershell": windows, "windows": windows}
             hooks.setdefault(name, []).append(entry)
-    return {"hooks": hooks}
+    return {"version": 1, "hooks": hooks}
 
 
 CONFIG_PATH = ".github/hooks/agentseam.json"

@@ -1,0 +1,40 @@
+{
+  "_source": "docs.github.com/en/copilot/reference/hooks-reference, camelCase inputs, read 2026-12-24. Documentation shapes, not captures; values invented.",
+  "userPromptSubmitted": {
+    "sessionId": "00000000-0000-0000-0000-000000000000",
+    "timestamp": 1790000000000,
+    "cwd": "/example/repo",
+    "prompt": "example prompt"
+  },
+  "sessionStart": {
+    "sessionId": "00000000-0000-0000-0000-000000000000",
+    "timestamp": 1790000000000,
+    "cwd": "/example/repo",
+    "source": "new",
+    "initialPrompt": "example prompt"
+  },
+  "sessionEnd": {
+    "sessionId": "00000000-0000-0000-0000-000000000000",
+    "timestamp": 1790000000000,
+    "cwd": "/example/repo",
+    "reason": "complete"
+  },
+  "subagentStop": {
+    "sessionId": "00000000-0000-0000-0000-000000000000",
+    "timestamp": 1790000000000,
+    "cwd": "/example/repo",
+    "transcriptPath": "/example/t.jsonl",
+    "agentId": "a1",
+    "agentType": "explore",
+    "agentName": "explore",
+    "response": "done",
+    "stopReason": "end_turn"
+  },
+  "userPromptTransformed": {
+    "sessionId": "00000000-0000-0000-0000-000000000000",
+    "timestamp": 1790000000000,
+    "cwd": "/example/repo",
+    "prompt": "example prompt",
+    "transformedPrompt": "example"
+  }
+}
