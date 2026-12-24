@@ -18,6 +18,15 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is unchanged: `doctor` exits 1 for a row older than 90 days.
 
 ### Changed
+- **VS Code Copilot: a `PreToolUse` verdict is also sent at the top level** (`permissionDecision`,
+  `permissionDecisionReason`, `modifiedArgs` for a rewrite), where GitHub's hooks reference documents it. The nested
+  `hookSpecificOutput` stays for the Local harness. With both sent, a deny blocked and a rewrite ran in a Copilot
+  session at 1.151.1 (Windows, 2026-12-24).
+- **VS Code Copilot: the installed file says `"version": 1`.** Files written before keep working and gain it on the
+  next install. An uninstall that empties the file now leaves `{"version": 1}`.
+- **VS Code Copilot: more nameless camelCase payloads are read by their fields**: `userPromptSubmitted`, `sessionStart`,
+  `sessionEnd`, and `subagentStop` (read as `stop` before). Shapes are from GitHub's reference, not captures. A shape
+  that fits two events or none is not claimed.
 - **VS Code Copilot is re-witnessed at 1.151.1** (Copilot session, Windows, 2026-12-23). The gate trials were driven by
   hand and all seven mapped events were seen to fire, so the row is now `live-run`. A `preToolUse` hook that ran and
   exited 1 denied the call; `pre_tool` still claims fail open, for the setups that let it through. Refusals at

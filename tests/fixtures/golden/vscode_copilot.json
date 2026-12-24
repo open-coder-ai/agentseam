@@ -48,23 +48,23 @@
         },
         "ask": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"confirm\"}}"
+          "stdout": "{\"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"confirm\", \"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"ask\", \"permissionDecisionReason\": \"confirm\"}}"
         },
         "deny": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"policy\"}}"
+          "stdout": "{\"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"policy\", \"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"policy\"}}"
         },
         "rewrite": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"allow\", \"updatedInput\": {\"content\": \"safe\"}, \"permissionDecisionReason\": \"redacted\"}}"
+          "stdout": "{\"permissionDecision\": \"allow\", \"permissionDecisionReason\": \"redacted\", \"modifiedArgs\": {\"content\": \"safe\"}, \"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"allow\", \"updatedInput\": {\"content\": \"safe\"}, \"permissionDecisionReason\": \"redacted\"}}"
         },
         "rewrite-without-input": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"needs change (no replacement input was supplied)\"}}"
+          "stdout": "{\"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"needs change (no replacement input was supplied)\", \"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"needs change (no replacement input was supplied)\"}}"
         },
         "vouch": {
           "exit": 0,
-          "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"allow\", \"permissionDecisionReason\": \"trusted\"}}"
+          "stdout": "{\"permissionDecision\": \"allow\", \"permissionDecisionReason\": \"trusted\", \"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"allow\", \"permissionDecisionReason\": \"trusted\"}}"
         }
       },
       "payload": {
@@ -331,7 +331,8 @@
             "windows": "& python3 guard.py; if ($null -eq $LASTEXITCODE) { exit 2 }; exit $LASTEXITCODE"
           }
         ]
-      }
+      },
+      "version": 1
     },
     "with_matcher": {
       "config": {
@@ -399,7 +400,8 @@
               "windows": "& python3 guard.py; if ($null -eq $LASTEXITCODE) { exit 2 }; exit $LASTEXITCODE"
             }
           ]
-        }
+        },
+        "version": 1
       },
       "matcher": "Bash"
     }

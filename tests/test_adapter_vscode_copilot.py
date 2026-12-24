@@ -58,7 +58,6 @@ def test_the_installed_config_is_the_shape_vs_code_actually_parses():
     """`parseCopilotHooks` iterates Object.keys(root.hooks) and resolves each key to a hook"""
     mod = A.adapters.get("vscode_copilot")
     cfg = mod.hook_config([A.PRE_TOOL, A.STOP], "python3 guard.py")
-    assert "version" not in cfg
     ps = "& python3 guard.py; if ($null -eq $LASTEXITCODE) { exit 2 }; exit $LASTEXITCODE"
     entry = {
         "type": "command",
@@ -67,7 +66,7 @@ def test_the_installed_config_is_the_shape_vs_code_actually_parses():
         "powershell": ps,
         "windows": ps,
     }
-    assert cfg == {"hooks": {"PreToolUse": [entry], "Stop": [entry]}}
+    assert cfg == {"version": 1, "hooks": {"PreToolUse": [entry], "Stop": [entry]}}
 
 
 def test_event_names_are_pascalcase_because_that_is_what_vs_code_sends():

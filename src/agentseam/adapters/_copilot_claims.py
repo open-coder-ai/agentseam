@@ -96,6 +96,44 @@ def _is_subagent_start(raw):
     return not any(key in raw for key in _CLI_NOT_SUBAGENT_START)
 
 
+#: The other nameless camelCase events, by GitHub's hooks reference (read 2026-12-24; documentation
+#: shapes, not captures). Each is {sessionId, timestamp (epoch ms), cwd} and one telling field;
+#: `userPromptTransformed` carries `prompt` too, and `transformedPrompt` is what rules it out.
+_CLI_SOURCES = ("startup", "resume", "new")
+_CLI_END_REASONS = ("complete", "error", "abort", "timeout", "user_exit")
+_CLI_NOT_LIFECYCLE = (*_CLI_NOT_SUBAGENT_START, _CLI_AGENT, "transformedPrompt")
+
+
+def _lifecycle_name(raw):
+    """userPromptSubmitted, sessionStart or sessionEnd when the shape says exactly one, else None."""
+    stamp = raw.get(_VSCODE_ENVELOPE)
+    if not isinstance(stamp, (int, float)) or "sessionId" not in raw or "cwd" not in raw:
+        return None
+    if any(key in raw for key in _CLI_NOT_LIFECYCLE):
+        return None
+    found = []
+    if isinstance(raw.get("prompt"), str):
+        found.append("userPromptSubmitted")
+    if raw.get("source") in _CLI_SOURCES:
+        found.append("sessionStart")
+    if raw.get("reason") in _CLI_END_REASONS:
+        found.append("sessionEnd")
+    return found[0] if len(found) == 1 else None
+
+
+def implied_name(raw):
+    """The event a nameless camelCase payload is by its fields, or None where they do not say."""
+    if _CLI_STOP in raw and _CLI_ARGS not in raw:
+        return "subagentStop" if _CLI_AGENT in raw else "agentStop"
+    if _is_subagent_start(raw):
+        return "SubagentStart"
+    if _CLI_RESULT in raw:
+        return "postToolUse"
+    if _CLI_ARGS in raw or "toolName" in raw:
+        return "preToolUse"
+    return _lifecycle_name(raw)
+
+
 def _name(raw):
     """The payload's own event name as text; None when it names none, UNKNOWN when the
     value is not text (a list or object cannot be looked up, and would raise if tried)."""
@@ -121,7 +159,7 @@ def _envelope(raw, name):
 
 def _cli_shaped(raw):
     """A CLI call may omit toolArgs; unclaimed, it would pass unseen as "unrecognized"."""
-    if _CLI_ARGS in raw or _CLI_STOP in raw or _is_subagent_start(raw):
+    if _CLI_ARGS in raw or _CLI_STOP in raw or _is_subagent_start(raw) or _lifecycle_name(raw):
         return True
     return "toolName" in raw and ("sessionId" in raw or _VSCODE_ENVELOPE in raw)
 
