@@ -33,7 +33,9 @@ sys.path.insert(0, os.path.join(HERE, "..", "src"))
 
 sys.path.insert(0, HERE)
 
-from drift_issues import NO_SOURCE, agents_needing_issues, issue_body_for_agent, open_issues  # noqa: E402
+from drift_body import issue_body_for_agent  # noqa: E402
+from drift_grace import grace_left  # noqa: E402
+from drift_issues import NO_SOURCE, agents_needing_issues, open_issues  # noqa: E402
 
 from agentseam import recordings, staleness  # noqa: E402
 from agentseam._data import load  # noqa: E402
@@ -111,7 +113,7 @@ def check(agents=None, today=None):
     One row per agent, unless its per-event records name different versions -- then one row
     per event, so an event witnessed more recently than the rest reads FRESH while the others
     still read their own, possibly older, drift. `events` lists the measured events a row
-    stands for.
+    stands for; `grace_days_left` is set on a drifted row that asks for nothing yet.
     """
     rows = []
     for agent in sorted(agents or EVIDENCE):
@@ -124,6 +126,7 @@ def check(agents=None, today=None):
         for event, record, events in targets:
             state = staleness.status(record, current_version=current, today=today)
             state.update({"agent": agent, "event": event, "events": events, "source_error": error})
+            state["grace_days_left"] = grace_left(state)
             rows.append(state)
     return rows
 
@@ -139,12 +142,19 @@ def _label(r):
     return r["agent"] if r["event"] is None else "%s/%s" % (r["agent"], r["event"])
 
 
+def _note(r):
+    """The table's last column: why a source could not be read, or how long a drift may wait."""
+    if r["grace_days_left"] is not None:
+        return "grace: %dd left" % r["grace_days_left"]
+    return r["source_error"] or ""
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--agent", action="append", help="repeatable; default is every agent")
     parser.add_argument("--json", action="store_true")
     parser.add_argument(
-        "--issue-body", action="store_true", help="tracking-issue markdown, one per agent with drifted or stale rows"
+        "--issue-body", action="store_true", help="tracking-issue markdown, one per agent with rows needing evidence"
     )
     parser.add_argument(
         "--open-issues",
@@ -179,7 +189,7 @@ def main(argv=None):
                     r["recorded_version"] or "-",
                     r["current_version"] or "-",
                     "-" if r["age_days"] is None else "%dd" % r["age_days"],
-                    r["source_error"] or "",
+                    _note(r),
                 )
             )
         moved = drifted(rows)
