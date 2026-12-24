@@ -19,7 +19,7 @@ without notice. Verify against your own installation before relying on any of it
 | [Claude Code](claude_code.md) | 13 | best-effort | yes | yes | `live-run` | `.claude/settings.json` |
 | [Cline](cline.md) | 5 | best-effort | yes | no | `vendor-docs` | `.clinerules/hooks` |
 | [OpenAI Codex CLI](codex_cli.md) | 9 | best-effort | yes | yes | `live-run` | `.codex/hooks.json` |
-| [Cursor](cursor.md) | 11 | enforceable | yes | yes | `live-run-partial` | `.cursor/hooks.json` |
+| [Cursor](cursor.md) | 11 | enforceable | yes | yes | `live-run` | `.cursor/hooks.json` |
 | [Devin](devin.md) | 6 | best-effort | yes | yes | `vendor-docs` | `.devin/hooks.v1.json` |
 | [Factory Droid](factory_droid.md) | 8 | best-effort | yes | no | `vendor-docs` | `.factory/hooks.json` |
 | [Gemini CLI](gemini_cli.md) | 7 | best-effort | yes | yes | `vendor-source` | `.gemini/settings.json` |
