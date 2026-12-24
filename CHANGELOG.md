@@ -6,6 +6,12 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
+**Upgrading:** every `bundler.bundle()` output changes at least in its version line, so regenerate and re-pin any you
+pin by hash. Only VS Code Copilot's runtime and installed config behave differently; for Claude Code, Codex CLI and
+Cursor the rest of the difference is evidence dates. Python 3.10 is now the minimum.
+
 ### Added
 - **`agentseam probe run --driver manual` (Cursor desktop).** The kit prepares each gate trial in one folder, you send
   the prompt in the app and press Enter, and the usual classifier reads the result. `--event all` covers the three
@@ -59,8 +65,7 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   recording, `agentseam probe conformance` now compares the two agents, and they agree on every trial at all three gates.
 - **Cursor is re-witnessed at 3.35.11** (desktop app, Agents Window, Windows, 2026-12-21). The gate trials were driven
   by hand and all seven asserted claims agree; eight events were seen to fire. `sessionEnd`, `subagentStart` and
-  `subagentStop` did not fire, so their evidence is not refreshed, and the row stays `live-run-partial`. The editor's
-  side panel was not tested. No block, rewrite or fail-mode claim changed.
+  `subagentStop` did not fire there (see the next entry). No block, rewrite or fail-mode claim changed.
 - **Cursor's `sessionEnd`, `subagentStart` and `subagentStop` are re-witnessed at 3.36.4** (editor side-panel chat,
   Windows, 2026-12-24), so every claimed event has been seen to fire and the row is now `live-run`. They did not fire
   in the Agents Window at 3.35.11, and `sessionStart` did not fire in this run. No claim changed.
